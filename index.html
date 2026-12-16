@@ -45,7 +45,7 @@
   .tool:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 28px rgba(30,26,18,.10)}
   .tool .topline{display:flex;align-items:center;gap:12px}
   .tool .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
-  .t1 .ic{background:var(--down-bg)} .t2 .ic{background:var(--accent-bg)} .t3 .ic{background:var(--up-bg)} .t4 .ic{background:var(--amber-bg)}
+  .t1 .ic{background:var(--down-bg)} .t2 .ic{background:var(--accent-bg)} .t3 .ic{background:var(--up-bg)} .t4 .ic{background:var(--amber-bg)} .t5 .ic{background:var(--accent-bg)}
   .tool h2{margin:0;font-size:19px;font-weight:800}
   .tool .desc{font-size:13px;color:var(--ink-soft);margin:3px 0 0}
   .go{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
@@ -83,6 +83,7 @@
   <a href="pcr.html">🎯 PCR訊號</a>
   <a href="oi.html">🧱 未平倉分布</a>
   <a href="inst.html">🏦 法人OP</a>
+  <a href="night.html">🌙 夜盤</a>
   <button class="navtheme" id="theme" title="深淺色">◐</button>
 </nav>
 <div class="wrap">
@@ -95,7 +96,7 @@
 </div>
 
 <script>
-const D = {"updated":"2026-12-16 17:09","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"}};
+const D = {"updated":"2026-12-16 19:19","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"},"night":{"net_amt":-7.72,"amt_lab":"偏空","pcr":1.011,"ov":-179,"oi_chg":3337,"date":"2026-12-16"}};
 
 function chips(list){ return list.map(c=>`<span class="chip ${c.cls||''}">${c.k}<b class="num">${c.v}</b>${c.u||''}</span>`).join(''); }
 
@@ -106,6 +107,9 @@ const sqzCls  = b.sqz>=3500?'down':'rest';
 const pcrUp = p.signal==='not_fall';   // 偏不跌=利多=紅、偏不漲=利空=綠
 const i=D.inst||{};
 const instCls = (i.level||'').includes('多')?'down':((i.level||'').includes('空')?'up':'rest');  // 偏多=紅(down)、偏空=綠(up)
+const n=D.night||{};
+const nAmtCls = n.amt_lab==='偏多'?'down':(n.amt_lab==='偏空'?'up':'rest');  // 偏多=紅(down)、偏空=綠(up)
+const nOvCls  = n.ov>0?'down':(n.ov<0?'up':'rest');                          // 漲=紅(down)、跌=綠(up)
 
 document.getElementById('cards').innerHTML = `
   <a class="tool t1" href="board.html">
@@ -172,6 +176,23 @@ document.getElementById('cards').innerHTML = `
       ])}
     </div>
     <div class="feat"><span>三法人買賣權 OI</span><span>偏多偏空方向</span><span>每日增減</span></div>
+  </a>
+
+  <a class="tool t5" href="night.html">
+    <div class="topline">
+      <div class="ic">🌙</div>
+      <div><h2>夜盤選擇權動向</h2><div class="desc">盤後交易時段 · 量能 / 錢流金額 / 戰場履約價 · 每早更新</div></div>
+      <span class="go">開啟 →</span>
+    </div>
+    <div class="snap">
+      ${chips([
+        {k:'台指期夜盤',v:(n.ov==null?'—':(n.ov>0?'+':'')+n.ov.toLocaleString()),cls:nOvCls},
+        {k:'錢流淨額',v:(n.net_amt==null?'—':(n.net_amt>0?'+':'')+n.net_amt+'億'),cls:nAmtCls},
+        {k:'PCR量',v:(n.pcr!=null?n.pcr:'—')},
+        {k:'台指OI增減',v:(n.oi_chg==null?'—':(n.oi_chg>0?'+':'')+n.oi_chg.toLocaleString()),cls:n.oi_chg>0?'down':(n.oi_chg<0?'up':'rest')},
+      ])}
+    </div>
+    <div class="feat"><span>夜盤成交金額錢流</span><span>戰場履約價</span><span>台指期夜盤漲跌+OI增減</span></div>
   </a>`;
 
 document.getElementById('foot').innerHTML =
