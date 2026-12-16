@@ -96,7 +96,7 @@
 </div>
 
 <script>
-const D = {"updated":"2026-12-16 22:12","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"},"night":{"net_amt":-7.72,"amt_lab":"偏空","pcr":1.011,"ov":-179,"oi_chg":3337,"date":"2026-12-16"}};
+const D = {"updated":"2026-12-16 22:22","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"},"night":{"dir":"偏多","dir_net":14567,"call_net":38588,"put_net":-5073,"is_sp":true,"ov":-179,"date":"2026-12-16"}};
 
 function chips(list){ return list.map(c=>`<span class="chip ${c.cls||''}">${c.k}<b class="num">${c.v}</b>${c.u||''}</span>`).join(''); }
 
@@ -108,7 +108,7 @@ const pcrUp = p.signal==='not_fall';   // 偏不跌=利多=紅、偏不漲=利�
 const i=D.inst||{};
 const instCls = (i.level||'').includes('多')?'down':((i.level||'').includes('空')?'up':'rest');  // 偏多=紅(down)、偏空=綠(up)
 const n=D.night||{};
-const nAmtCls = n.amt_lab==='偏多'?'down':(n.amt_lab==='偏空'?'up':'rest');  // 偏多=紅(down)、偏空=綠(up)
+const nStCls  = n.dir==='偏多'?'down':(n.dir==='偏空'?'up':'rest');           // 偏多=紅(down)、偏空=綠(up)
 const nOvCls  = n.ov>0?'down':(n.ov<0?'up':'rest');                          // 漲=紅(down)、跌=綠(up)
 
 document.getElementById('cards').innerHTML = `
@@ -181,18 +181,18 @@ document.getElementById('cards').innerHTML = `
   <a class="tool t5" href="night.html">
     <div class="topline">
       <div class="ic">🌙</div>
-      <div><h2>夜盤選擇權動向</h2><div class="desc">盤後交易時段 · 量能 / 錢流金額 / 戰場履約價 · 每早更新</div></div>
+      <div><h2>外資夜盤選擇權部位</h2><div class="desc">三大法人買賣權分計(外資)· 買方/賣方/淨買賣超 + 約當點位 · 每早更新</div></div>
       <span class="go">開啟 →</span>
     </div>
     <div class="snap">
       ${chips([
+        {k:'外資',v:(n.dir||'—'),cls:nStCls},
+        {k:'方向淨',v:(n.dir_net==null?'—':(n.dir_net>0?'+':'')+n.dir_net.toLocaleString()),u:' 口',cls:nStCls},
+        {k:'Put買賣超',v:(n.put_net==null?'—':(n.put_net>0?'+':'')+n.put_net.toLocaleString()+'萬')+(n.is_sp?' SP':'')},
         {k:'台指期夜盤',v:(n.ov==null?'—':(n.ov>0?'+':'')+n.ov.toLocaleString()),cls:nOvCls},
-        {k:'錢流淨額',v:(n.net_amt==null?'—':(n.net_amt>0?'+':'')+n.net_amt+'億'),cls:nAmtCls},
-        {k:'PCR量',v:(n.pcr!=null?n.pcr:'—')},
-        {k:'台指OI增減',v:(n.oi_chg==null?'—':(n.oi_chg>0?'+':'')+n.oi_chg.toLocaleString()),cls:n.oi_chg>0?'down':(n.oi_chg<0?'up':'rest')},
       ])}
     </div>
-    <div class="feat"><span>夜盤成交金額錢流</span><span>戰場履約價</span><span>台指期夜盤漲跌+OI增減</span></div>
+    <div class="feat"><span>外資Call/Put買賣超金額</span><span>約當點位</span><span>Sell Put 判讀</span></div>
   </a>`;
 
 document.getElementById('foot').innerHTML =

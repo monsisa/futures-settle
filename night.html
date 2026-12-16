@@ -1,4 +1,4 @@
-<title>夜盤選擇權動向 · 期權都齊全</title>
+<title>外資夜盤選擇權部位 · 期權都齊全</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌙</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +42,6 @@
   .tag{font-size:12.5px;color:var(--ink-soft)}
   .du{font-size:12px;color:var(--ink-faint);margin-top:16px}
 
-  /* 頭條:台指期夜盤 + 夜盤錢流 */
   .heads{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:560px){.heads{grid-template-columns:1fr}}
   .head{border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:16px 18px}
@@ -53,38 +52,39 @@
   .head .sub{font-size:12px;color:var(--ink-soft);margin-top:4px}
   .head .sub b{font-weight:800}
 
-  .chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
-  .chip{display:inline-flex;align-items:baseline;gap:5px;padding:7px 13px;border-radius:999px;
-    background:var(--stripe);border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
-  .chip b{font-weight:800;font-size:14px;color:var(--ink)}
-  .chip.up{background:var(--up-bg);border-color:transparent} .chip.up b{color:var(--up)}
-  .chip.down{background:var(--down-bg);border-color:transparent} .chip.down b{color:var(--down)}
+  .callout{margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--stripe);
+    padding:12px 15px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+  .callout b{color:var(--ink);font-weight:800}
+  .callout .up{color:var(--up)} .callout .down{color:var(--down)}
 
   h2.sec{font-size:16px;font-weight:800;margin:26px 0 4px}
   .hint{font-size:12.5px;color:var(--ink-faint);margin:0 0 12px;line-height:1.7}
 
-  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-  /* 錢流對比條 */
-  .flow{display:grid;gap:10px}
-  .frow{display:flex;align-items:center;gap:10px}
-  .frow .k{width:74px;font-size:13px;font-weight:700;flex:none}
-  .frow .k.c{color:var(--up)} .frow .k.p{color:var(--down)}
-  .bar{flex:1;height:22px;background:var(--stripe);border-radius:6px;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:6px}
-  .bar i.c{background:var(--up)} .bar i.p{background:var(--down)}
-  .frow .v{width:92px;text-align:right;font-size:13px;font-weight:800;flex:none}
-  .netline{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-soft)}
-  .netline b{font-size:18px;font-weight:900}
-  .netline b.up{color:var(--up)} .netline b.down{color:var(--down)}
+  .seg{display:inline-flex;background:var(--head);border:1px solid var(--line);border-radius:9px;padding:3px;margin:2px 0 12px}
+  .seg button{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:7px;white-space:nowrap}
+  .seg button.on{background:var(--surface);color:var(--ink)}
+
+  .inst{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .inst .ih{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .inst .nm{font-size:17px;font-weight:800}
+  .pill{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pill.up{background:var(--up-bg);color:var(--up)} .pill.down{background:var(--down-bg);color:var(--down)} .pill.rest{background:var(--rest-bg);color:var(--ink-soft)}
+  .dnet{margin-left:auto;font-size:12.5px;color:var(--ink-soft)} .dnet b{font-weight:800}
 
   table{width:100%;border-collapse:collapse;font-size:13px}
   thead th{color:var(--ink-soft);font-size:11px;font-weight:700;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
   thead th.l{text-align:left}
-  tbody td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  tbody td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
   tbody tr:last-child td{border-bottom:none}
   td.l{text-align:left;font-weight:700}
   .cc{color:var(--up)} .pp{color:var(--down)}
-  .up{color:var(--up)} .down{color:var(--down)}
+  .netpos{color:var(--up);font-weight:800} .netneg{color:var(--down);font-weight:800}
+  .bull{color:var(--up)} .bear{color:var(--down)}
+  .tagx{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--up-bg);color:var(--up);font-size:10.5px;font-weight:800;vertical-align:middle}
+  .apc{font-size:10.5px;line-height:1.5;white-space:nowrap;font-family:"JetBrains Mono",monospace}
+  .apc .dim{color:var(--ink-faint)}
+  .apc small.itm{color:var(--accent);font-weight:700;font-size:9px}
+  .apc small.otm{color:var(--ink-faint);font-size:9px}
 
   .foot{margin-top:24px;font-size:12px;color:var(--ink-soft);line-height:1.75}
   .foot b{color:var(--ink)} .foot code{background:var(--head);padding:1px 6px;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:11px}
@@ -102,119 +102,122 @@
 
 <header class="top">
   <div class="top-in">
-    <span class="logo">夜盤<b>選擇權</b>動向</span>
-    <span class="tag">盤後交易時段 15:00→次日05:00 · 量能 / 錢流 / 戰場履約價 · 每個交易日早上更新</span>
+    <span class="logo">外資夜盤<b>選擇權</b>部位</span>
+    <span class="tag">三大法人選擇權買賣權分計(外資)· 買方/賣方/淨 金額 + 約當點位 · 每個交易日早上更新</span>
   </div>
 </header>
 
 <div class="wrap">
   <div class="du" id="du"></div>
   <div class="heads" id="heads"></div>
-  <div class="chips" id="chips"></div>
+  <div class="callout" id="callout"></div>
 
-  <h2 class="sec">夜盤錢流(成交金額)</h2>
-  <p class="hint">成交金額 = Σ 口數 × 收盤權利金 × 50(元)。<b>看漲的錢</b>(買權) vs <b>看跌的錢</b>(賣權),淨額 = Call − Put(正=偏多)。純量 PCR 看不出貴賤,錢流能補。此為<b>成交周轉額</b>(買賣雙方合計),非淨買超;夜盤無未平倉故無法分真實多空。</p>
-  <div class="panel"><div class="flow" id="flow"></div></div>
-
-  <h2 class="sec">夜盤戰場履約價 <span id="actexp" style="font-size:12px;color:var(--ink-faint);font-weight:400"></span></h2>
-  <p class="hint">夜盤成交量最大的到期,逐履約價 <span class="cc">買權Call</span> / <span class="pp">賣權Put</span> 成交量 —— 昨晚的錢打在哪些價位。</p>
-  <div class="panel"><div id="ladder"></div></div>
-
-  <h2 class="sec">夜盤量最大履約價</h2>
-  <div class="panel" style="overflow-x:auto"><table id="strikes"></table></div>
+  <h2 class="sec">外資夜盤選擇權買賣差額</h2>
+  <p class="hint">外資在臺指選擇權的 買權Call / 賣權Put。切換:<b>當日交易(買賣超)</b>=今天實際成交的買方/賣方金額與淨額(萬,就是法人買賣超那組,<b>淨=增減金額</b>)/ <b>未平倉增減</b>(今日 OI 變化,口)/ <b>未平倉金額</b>(存量持倉淨額,萬)。<b>Put 淨為負 = 外資淨賣賣權(<span style="color:var(--up)">SP,偏多/收權利金</span>)</b>。約當點位=反推的權利價位,比現價判價內(內)/價外(外)。</p>
+  <div class="seg" id="seg">
+    <button data-m="trade" class="on">當日交易(買賣超)</button>
+    <button data-m="inc">未平倉增減</button>
+    <button data-m="amt">未平倉金額</button>
+  </div>
+  <div id="card"></div>
 
   <div class="foot" id="foot"></div>
 </div>
 
 <script>
-const DATA = {"meta":{"data_date":"2026-12-16","day_date":"2026-12-16","updated":"2026-12-16 22:12","night_vol":208570,"day_vol":634361,"vol_ratio":33,"call_vol":103718,"put_vol":104852,"pcr_vol":1.011,"pcr_lab":"中性","call_amt":3.13,"put_amt":10.85,"net_amt":-7.72,"amt_lab":"偏空","act_exp":"202612","tx_contract":"202612","tx_night_close":35788.0,"tx_overnight_chg":-179,"tx_overnight_pct":-0.5,"tx_oi_total":131427,"tx_oi_chg":3337,"tx_oi_date":"2026-12-16","tx_oi_prev_date":"2026-12-15"},"ladder":{"strikes":[35000,35500,36000,36100,36200,36300,36400,36500,36600,36700,36800,37000],"call":[62,253,5258,4134,4777,4871,4204,10525,4501,5193,4498,8975],"put":[10700,8552,10229,3442,2462,1729,1343,2058,337,334,162,418]},"strikes":[{"k":35000,"cp":"Put","vol":10700,"close":39.5,"chg":-52.5},{"k":36500,"cp":"Call","vol":10525,"close":30.0,"chg":-89.0},{"k":36000,"cp":"Put","vol":10229,"close":344.0,"chg":-6.0},{"k":37000,"cp":"Call","vol":8975,"close":5.1,"chg":-28.9},{"k":35500,"cp":"Put","vol":8552,"close":126.0,"chg":-54.0},{"k":36000,"cp":"Call","vol":5258,"close":176.0,"chg":-148.0},{"k":36700,"cp":"Call","vol":5193,"close":17.0,"chg":-56.0},{"k":36300,"cp":"Call","vol":4871,"close":83.0,"chg":-100.0}]};
+const DATA = {"meta":{"data_date":"2026-12-16","prev_date":"2026-12-15","updated":"2026-12-16 22:22","eq_spot":36780,"eq_exp":"202612F3","tx_contract":"202612","tx_night_close":35788.0,"tx_overnight_chg":-179,"tx_overnight_pct":-0.5,"tx_night_date":"2026-12-16"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":28022,"s":14523,"net":13499,"ba":834163,"sa":212014,"amt":622149,"db":-20133,"ds":-15466,"dnet":-4667,"dba":561718,"dsa":134889,"damt":426829,"tb":150578,"tba":1429508,"ts":144111,"tsa":1043626},"put":{"b":6314,"s":7382,"net":-1068,"ba":428218,"sa":600625,"amt":-172407,"db":-21581,"ds":-20394,"dnet":-1187,"dba":-4099334,"dsa":-4025222,"damt":-74112,"tb":149614,"tba":1073740,"ts":152358,"tsa":1124469},"dir_net":14567,"dir":"偏多","dir_chg":-3480,"eq_trade":{"bc":37750,"sc":37950,"bp":35500,"sp":35550},"eq_stock":{"bc":36650,"sc":37350,"bp":38000,"sp":38300}}};
 const M = DATA.meta;
+const FI = DATA.fi;
 const comma = n => Number(n).toLocaleString('en-US');
-const sgn = x => (x>0?'+':(x<0?'−':''))+comma(Math.abs(x));
-const sgnf = x => (x>0?'+':(x<0?'−':''))+Math.abs(x);
+const sgn = x => x==null?'—':(x>0?'+':(x<0?'−':''))+comma(Math.abs(x));
+const wan = x => Math.round(x/10);   // 千元 -> 萬元
 
 document.getElementById('du').textContent =
-  `夜盤資料日 ${M.data_date}(昨晚盤後,次一交易日名下)　台指OI資料日 ${M.tx_oi_date||'—'}`;
+  `外資部位資料日 ${M.data_date||'—'}　vs 前日 ${M.prev_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`;
 
-// 頭條:台指期夜盤漲跌 + 夜盤錢流方向
+// 頭條:台指期夜盤漲跌 + 外資方向
 const ovCls = M.tx_overnight_chg>0?'up':(M.tx_overnight_chg<0?'down':'');
-const amtCls = M.amt_lab==='偏多'?'up':(M.amt_lab==='偏空'?'down':'');
+const dir = FI?FI.dir:'—';
+const dCls = dir==='偏多'?'up':(dir==='偏空'?'down':'');
+const putNetWan = FI?wan(FI.put.tba-FI.put.tsa):null;   // 當日 Put 淨買賣超(萬)
 document.getElementById('heads').innerHTML = `
   <div class="head ${ovCls}">
     <div class="lab">台指期夜盤(${M.tx_contract||'—'}) vs 前一日收</div>
-    <div class="big num">${M.tx_overnight_chg==null?'—':sgn(M.tx_overnight_chg)}</div>
+    <div class="big num">${sgn(M.tx_overnight_chg)}</div>
     <div class="sub">夜盤收 <b class="num">${M.tx_night_close!=null?comma(M.tx_night_close):'—'}</b> · ${M.tx_overnight_pct!=null?(M.tx_overnight_pct>0?'+':'')+M.tx_overnight_pct+'%':'—'}</div>
   </div>
-  <div class="head ${amtCls}">
-    <div class="lab">夜盤錢流方向(Call − Put 金額)</div>
-    <div class="big num">${M.net_amt>0?'+':''}${M.net_amt} 億</div>
-    <div class="sub">${M.amt_lab} · 看漲 <b class="num">${M.call_amt}</b> 億 / 看跌 <b class="num">${M.put_amt}</b> 億</div>
+  <div class="head ${dCls}">
+    <div class="lab">外資選擇權方向(未平倉方向淨)</div>
+    <div class="big">${dir}</div>
+    <div class="sub">方向淨 <b class="num">${FI?sgn(FI.dir_net):'—'}</b> 口${FI&&FI.dir_chg!=null?' · 較前日 <b class="num">'+sgn(FI.dir_chg)+'</b>':''}</div>
   </div>`;
 
-// chips
-function chips(list){return list.map(c=>`<span class="chip ${c.cls||''}">${c.k}<b class="num">${c.v}</b>${c.u||''}</span>`).join('');}
-document.getElementById('chips').innerHTML = chips([
-  {k:'夜盤量',v:comma(M.night_vol),u:' 口'},
-  {k:'占日盤',v:(M.vol_ratio!=null?M.vol_ratio+'%':'—')},
-  {k:'PCR(量)',v:M.pcr_vol!=null?M.pcr_vol:'—',cls:(M.pcr_vol!=null&&M.pcr_vol>1.15)?'down':((M.pcr_vol!=null&&M.pcr_vol<0.85)?'up':'')},
-  {k:'情緒',v:M.pcr_lab},
-  {k:'台指OI日增減',v:(M.tx_oi_chg!=null?sgn(M.tx_oi_chg):'—'),u:' 口',cls:M.tx_oi_chg>0?'up':(M.tx_oi_chg<0?'down':'')},
-  {k:'台指OI總量',v:(M.tx_oi_total!=null?comma(M.tx_oi_total):'—'),u:' 口'},
-]);
-
-// 錢流對比條
-const mx=Math.max(M.call_amt,M.put_amt,0.01);
-document.getElementById('flow').innerHTML = `
-  <div class="frow"><span class="k c">看漲 Call</span><div class="bar"><i class="c" style="width:${100*M.call_amt/mx}%"></i></div><span class="v num">${M.call_amt} 億</span></div>
-  <div class="frow"><span class="k p">看跌 Put</span><div class="bar"><i class="p" style="width:${100*M.put_amt/mx}%"></i></div><span class="v num">${M.put_amt} 億</span></div>
-  <div class="netline">淨額(看漲−看跌)= <b class="${amtCls}">${M.net_amt>0?'+':''}${M.net_amt} 億</b>　${M.amt_lab}</div>`;
-
-// 戰場 diverging bar:Put 向左(綠) / Call 向右(紅)
-document.getElementById('actexp').textContent = M.act_exp?'到期 '+M.act_exp:'';
+// 一句話解讀(含背離)
 (function(){
-  const L=DATA.ladder||{strikes:[],call:[],put:[]};
-  const n=L.strikes.length;
-  if(!n){document.getElementById('ladder').innerHTML='<div class="hint">無資料</div>';return;}
-  const W=760,rowH=26,pad=6,midGap=92,labW=58,H=pad*2+n*rowH;
-  const half=(W-labW-midGap)/2;
-  const mx=Math.max(1,...L.call,...L.put);
-  const cx=labW+half;                       // 中線左端(put 區右緣)
-  const midX=cx+midGap/2;                    // 履約價標籤中心
-  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" font-family="JetBrains Mono,monospace">`;
-  L.strikes.forEach((k,i)=>{
-    const y=pad+i*rowH, by=y+4, bh=rowH-9;
-    const pw=half*L.put[i]/mx, cw=half*L.call[i]/mx;
-    svg+=`<rect x="${cx-pw}" y="${by}" width="${pw}" height="${bh}" rx="3" fill="var(--down)"/>`;
-    svg+=`<rect x="${cx+midGap}" y="${by}" width="${cw}" height="${bh}" rx="3" fill="var(--up)"/>`;
-    svg+=`<text x="${midX}" y="${y+rowH/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${comma(k)}</text>`;
-    if(L.put[i]>0) svg+=`<text x="${cx-pw-3}" y="${y+rowH/2+4}" text-anchor="end" font-size="9.5" fill="var(--ink-faint)">${comma(L.put[i])}</text>`;
-    if(L.call[i]>0) svg+=`<text x="${cx+midGap+cw+3}" y="${y+rowH/2+4}" text-anchor="start" font-size="9.5" fill="var(--ink-faint)">${comma(L.call[i])}</text>`;
-  });
-  svg+=`<text x="${cx-4}" y="12" text-anchor="end" font-size="10" fill="var(--down)">◀ Put</text>`;
-  svg+=`<text x="${cx+midGap+4}" y="12" text-anchor="start" font-size="10" fill="var(--up)">Call ▶</text>`;
-  svg+=`</svg>`;
-  document.getElementById('ladder').innerHTML=svg;
+  if(!FI){document.getElementById('callout').innerHTML='讀不到外資資料。';return;}
+  const cNet=wan(FI.call.tba-FI.call.tsa), pNet=putNetWan;
+  const putTxt = pNet<0?`淨<b>賣</b>賣權 <b class="num">${sgn(pNet)}</b>萬(<span class="up">SP</span>)`:`淨買賣權 <b class="num">${sgn(pNet)}</b>萬`;
+  let txt=`外資今日 <b class="${dCls}">${dir}</b> —— 買權淨${cNet>=0?'買':'賣'} <b class="num">${sgn(cNet)}</b>萬、${putTxt}。`;
+  const priceUp=M.tx_overnight_chg>0, posUp=dir==='偏多';
+  if(M.tx_overnight_chg!=null && dir!=='中性' && priceUp!==posUp){
+    txt+=` ⚠️ <b>背離</b>:台指期夜盤${priceUp?'漲':'跌'} <b class="num ${ovCls}">${sgn(M.tx_overnight_chg)}</b>,但外資部位${posUp?'偏多':'偏空'}。`;
+  }
+  document.getElementById('callout').innerHTML=txt;
 })();
 
-// 量最大履約價表
-(function(){
-  const S=DATA.strikes||[];
-  let h=`<thead><tr><th class="l">履約價</th><th>買賣權</th><th>夜盤量</th><th>收盤</th><th>漲跌</th></tr></thead><tbody>`;
-  h+=S.map(x=>{
-    const cc=x.cp==='Call'?'cc':'pp';
-    const chgc=x.chg>0?'up':(x.chg<0?'down':'');
-    return `<tr><td class="l num">${comma(x.k)}</td><td class="${cc}">${x.cp}</td>`+
-      `<td class="num">${comma(x.vol)}</td><td class="num">${x.close!=null?x.close:'—'}</td>`+
-      `<td class="num ${chgc}">${x.chg!=null?sgnf(x.chg):'—'}</td></tr>`;
-  }).join('');
-  document.getElementById('strikes').innerHTML=h+`</tbody>`;
-})();
+// 外資卡(三模式,仿法人OP頁)
+let mode='trade';
+const EQ=M.eq_spot;
+const eqS2=(k,isCall)=>{ if(k==null||!EQ) return '<span class="dim">—</span>'; const itm=isCall?k<EQ:k>EQ;
+  return `~${comma(k)}<small class="${itm?'itm':'otm'}">${itm?'內':'外'}</small>`; };
+const MODES={
+  trade:{hdr:['買方(萬)','賣方(萬)','淨(萬)'],      pick:o=>[wan(o.tba),wan(o.tsa),wan(o.tba-o.tsa)], signed:false, eqkey:'eq_trade', eqhdr:'約當點位(當日)'},
+  inc:  {hdr:['買方增減(口)','賣方增減(口)','淨增減(口)'], pick:o=>[o.db,o.ds,o.dnet],                  signed:true,  eqkey:'eq_trade', eqhdr:'約當點位(當日)'},
+  amt:  {hdr:['買方(萬)','賣方(萬)','淨額(萬)'],     pick:o=>[wan(o.ba),wan(o.sa),wan(o.amt)],         signed:false, eqkey:'eq_stock', eqhdr:'約當點位(持倉)'},
+};
+function renderCard(){
+  if(!FI){document.getElementById('card').innerHTML='<div class="inst">讀不到外資資料(請先跑 三大法人選擇權_抓取.py)。</div>';return;}
+  const MM=MODES[mode];
+  const cell=(v,signed)=> signed?sgn(v):comma(v);
+  const eq=FI[MM.eqkey]||{};
+  const cls=dir==='偏多'?'up':(dir==='偏空'?'down':'rest');
+  const chg=FI.dir_chg==null?'':`　較前日 <b class="num ${FI.dir_chg>0?'bull':(FI.dir_chg<0?'bear':'')}">${sgn(FI.dir_chg)}</b>`;
+  const row=(labcls,lab,o,eqB,eqS,isCall,sp)=>{
+    const vv=MM.pick(o);
+    return `<tr><td class="l ${labcls}">${lab}${sp?'<span class="tagx">SP 淨賣</span>':''}</td>`+
+      `<td class="num">${cell(vv[0],MM.signed)}</td>`+
+      `<td class="num">${cell(vv[1],MM.signed)}</td>`+
+      `<td class="num ${netcls(vv[2])}">${sgn(vv[2])}</td>`+
+      `<td class="apc">買${eqS2(eqB,isCall)}<br><span class="dim">賣${eqS2(eqS,isCall)}</span></td></tr>`;
+  };
+  const putSP = MM.pick(FI.put)[2] < 0;   // 該模式下 Put 淨為負 = SP
+  document.getElementById('card').innerHTML = `<div class="inst">
+    <div class="ih">
+      <span class="nm">外資</span>
+      <span class="pill ${cls}">${dir}</span>
+      <span class="dnet">方向淨 <b class="num ${FI.dir_net>0?'bull':(FI.dir_net<0?'bear':'')}">${sgn(FI.dir_net)}</b> 口${chg}</span>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th class="l">　</th><th>${MM.hdr[0]}</th><th>${MM.hdr[1]}</th><th>${MM.hdr[2]}</th><th>${MM.eqhdr}</th></tr></thead>
+      <tbody>${row('cc','買權 Call',FI.call,eq.bc,eq.sc,true,false)}${row('pp','賣權 Put',FI.put,eq.bp,eq.sp,false,putSP)}</tbody>
+    </table></div>
+  </div>`;
+}
+function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
+renderCard();
+document.getElementById('seg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  mode=b.dataset.m;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+  renderCard();
+});
 
 document.getElementById('foot').innerHTML =
-  `<b>資料</b> = TAIFEX 盤後交易時段(夜盤,15:00→次日05:00)。夜盤掛「次一交易日」名下,每個交易日<b>早上</b>查當日盤後即昨晚那段。<br>`+
-  `<b>夜盤 OP 增減金額</b> = 成交金額 Σ量×收盤×50(元);淨額 = Call − Put。這是<b>成交周轉額</b>(買賣合計),非淨買超——夜盤無未平倉(OI)、無三大法人分計,故只能看量能與錢流,<b>做不出像日盤法人OP那種部位分級</b>。<br>`+
-  `<b>台指未平倉增減</b> = 台指期(TX)全契約『一般盤』OI 總和的日增減(口),資料日 ${M.tx_oi_date||'—'} vs ${M.tx_oi_prev_date||'—'};夜盤無 OI,取最近完成日盤。結算日近月 OI 歸零會使總量驟降,屬正常。<br>`+
-  `<b>台指期夜盤漲跌</b> = 夜盤成交量最大契約(${M.tx_contract||'—'})夜盤收盤 vs 前一完成日盤同契約收盤。重跑 <code>夜盤選擇權_抓取.py</code> 更新。更新於 ${M.updated}。`;
+  `<b>資料來源</b> = TAIFEX「三大法人－選擇權買賣權分計」臺指選擇權,取<b>外資及陸資</b>。與『法人OP』頁同一份資料(本頁只取外資)。資料日 ${M.data_date||'—'}。<br>`+
+  `<b>當日交易(買賣超)</b> = 今天實際成交的買方/賣方金額(萬)與淨額,淨=買−賣=<b>外資今日買賣超(增減金額)</b>。<b>未平倉增減</b>=今日持倉口數變化;<b>未平倉金額</b>=存量持倉淨額(萬)。<br>`+
+  `<b>SP 判讀</b> = Put 淨為負代表外資在賣權站<b>賣方</b>(Sell Put),收權利金的偏多/中性操作,非看跌。<b>方向淨口數</b> = (買權淨) − (賣權淨)。<br>`+
+  `<b>約當點位</b> = 用成交均價(交易金額÷口數)反推近月(${M.eq_exp||'—'})逐履約價結算價的等值履約價,比約當現價(~${M.eq_spot?comma(M.eq_spot):'—'})判價內(內)/價外(外)。假設近月、跨到期月失真,僅粗略定位。<br>`+
+  `<b>台指期夜盤漲跌</b> = 夜盤量最大契約(${M.tx_contract||'—'})夜盤收 vs 前一完成日盤同契約收。<b>TAIFEX 三大法人無純夜盤單獨一份</b>,是每日(全場)一份、隔夜算進隔天、早上即出,與券商「夜盤資訊」同源。方向僅供參考,非投資建議。更新於 ${M.updated}。`;
 
 // theme
 const tb=document.getElementById('theme');
