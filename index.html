@@ -76,6 +76,36 @@
   :root[data-theme="dark"]{color-scheme:dark}
   @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
   .sitenav .navtheme{margin-left:auto;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+
+  /* 進場提醒卡 */
+  .tipmask{position:fixed;inset:0;background:rgba(20,16,8,.55);backdrop-filter:blur(2px);
+    display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
+  .tipmask.show{display:flex}
+  .tipcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .tiphd{display:flex;align-items:center;gap:10px;padding:18px 20px 10px}
+  .tiphd .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:var(--amber-bg);flex:none}
+  .tiphd h3{margin:0;font-size:18px;font-weight:900}
+  .tiphd .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink-soft);cursor:pointer;font-size:15px;flex:none}
+  .tipbody{padding:4px 20px 8px}
+  .tipitem{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line-soft)}
+  .tipitem:first-child{border-top:none}
+  .tipnum{width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);
+    font-weight:900;font-size:14px;display:grid;place-items:center;flex:none;margin-top:1px}
+  .tiptxt{font-size:13.5px;line-height:1.7;color:var(--ink)}
+  .tiptxt b{font-weight:800}
+  .tiptxt .r{color:var(--down);font-weight:800}
+  .tiptxt .g{color:var(--up);font-weight:800}
+  .tiptxt .k{color:var(--accent);font-weight:800}
+  .tiptxt .s{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:4px}
+  .tipft{display:flex;align-items:center;gap:10px;padding:12px 20px 18px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+  .tipft label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer}
+  .tipft .ok{margin-left:auto;background:var(--accent);color:#fff;border:none;border-radius:9px;
+    padding:9px 20px;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+  .tipreopen{position:fixed;right:16px;bottom:16px;z-index:250;background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-family:inherit;
+    font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 6px 20px rgba(30,26,18,.14)}
 </style>
 <nav class="sitenav">
   <a href="index.html" class="active">🧭 總覽</a>
@@ -95,8 +125,39 @@
   <div class="foot" id="foot"></div>
 </div>
 
+<div class="tipmask" id="tipmask">
+  <div class="tipcard" role="dialog" aria-modal="true" aria-label="進場前提醒">
+    <div class="tiphd">
+      <div class="ic">🎯</div>
+      <h3>進場前先想一下</h3>
+      <button class="x" id="tipx" title="關閉">✕</button>
+    </div>
+    <div class="tipbody">
+      <div class="tipitem">
+        <div class="tipnum">1</div>
+        <div class="tiptxt">
+          先看<b>本月溢價看板</b>算出來適合做什麼,<b>照訊號做、別憑感覺</b>。
+          <span class="s">例:看板顯示會<span class="r">嘎空</span> → 把<span class="r">嘎空上漲</span>前五名列出來、<span class="r">做多</span>。</span>
+        </div>
+      </div>
+      <div class="tipitem">
+        <div class="tipnum">2</div>
+        <div class="tiptxt">
+          抓「<b>有股期 + 當天漲跌停</b>」的極端值事件。若<b>結算價 = 漲跌停價</b>,從極端值進場<span class="k">最多只賠手續費</span>,風險極小。
+          <span class="s">例:<span class="g">空漲停的股期</span> → 萬一這檔漲停股後來跌下來,有機會收 <span class="r">~20%</span>;不成就手續費出場。<b>賠率極不對稱</b>。</span>
+        </div>
+      </div>
+    </div>
+    <div class="tipft">
+      <label><input type="checkbox" id="tiphide"> 不要再自動跳出</label>
+      <button class="ok" id="tipok">知道了</button>
+    </div>
+  </div>
+</div>
+<button class="tipreopen" id="tipreopen" hidden>💡 進場提醒</button>
+
 <script>
-const D = {"updated":"2026-12-16 22:22","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"},"night":{"dir":"偏多","dir_net":14567,"call_net":38588,"put_net":-5073,"is_sp":true,"ov":-179,"date":"2026-12-16"}};
+const D = {"updated":"2026-12-16 22:36","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202612","sell":80,"sqz":12330,"tsmc":0.137,"gate":"rest"},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":33.66,"signal":"not_rise","next":{"date":"2026-12-18","kind":"週五選","weekday":"五"}},"oi":{"spot":36867,"expiry":"2026-12-18","type":"週五選","support":34000,"resistance":36500,"maxpain":35900},"inst":{"level":"強力偏多","pct":99,"z":2.72,"date":"2026-12-16"},"night":{"dir":"偏多","dir_net":14567,"call_net":38588,"put_net":-5073,"is_sp":true,"ov":-179,"date":"2026-12-16"}};
 
 function chips(list){ return list.map(c=>`<span class="chip ${c.cls||''}">${c.k}<b class="num">${c.v}</b>${c.u||''}</span>`).join(''); }
 
@@ -206,4 +267,20 @@ tb.addEventListener('click',()=>{
   const nx=dark?'light':'dark'; document.documentElement.setAttribute('data-theme',nx);
   try{localStorage.setItem('hub-theme',nx);}catch(e){}
 });
+
+// 進場提醒卡:進站自動跳出(可勾「不再自動跳出」記住);右下角按鈕隨時叫回
+(function(){
+  const mask=document.getElementById('tipmask'),reopen=document.getElementById('tipreopen'),hideCb=document.getElementById('tiphide');
+  let hidden=false; try{hidden=localStorage.getItem('hide-tips')==='1';}catch(e){}
+  const open=()=>mask.classList.add('show'), close=()=>mask.classList.remove('show');
+  hideCb.checked=hidden;
+  if(!hidden) open();
+  reopen.hidden=false;
+  document.getElementById('tipx').addEventListener('click',close);
+  document.getElementById('tipok').addEventListener('click',close);
+  mask.addEventListener('click',e=>{if(e.target===mask)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  reopen.addEventListener('click',open);
+  hideCb.addEventListener('change',()=>{try{localStorage.setItem('hide-tips',hideCb.checked?'1':'0');}catch(e){}});
+})();
 </script>
