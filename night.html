@@ -102,8 +102,8 @@
 
 <header class="top">
   <div class="top-in">
-    <span class="logo">外資夜盤<b>選擇權</b>部位</span>
-    <span class="tag">三大法人選擇權買賣權分計(外資)· 買方/賣方/淨 金額 + 約當點位 · 每個交易日早上更新</span>
+    <span class="logo">外資夜盤<b>選擇權</b>籌碼</span>
+    <span class="tag">TAIFEX 夜盤(盤後)三大法人選擇權買賣權分計 · 外資「昨晚那場」真實買賣差額 · 每個交易日早上更新</span>
   </div>
 </header>
 
@@ -113,111 +113,117 @@
   <div class="callout" id="callout"></div>
 
   <h2 class="sec">外資夜盤選擇權買賣差額</h2>
-  <p class="hint">外資在臺指選擇權的 買權Call / 賣權Put。切換:<b>當日交易(買賣超)</b>=今天實際成交的買方/賣方金額與淨額(萬,就是法人買賣超那組,<b>淨=增減金額</b>)/ <b>未平倉增減</b>(今日 OI 變化,口)/ <b>未平倉金額</b>(存量持倉淨額,萬)。<b>Put 淨為負 = 外資淨賣賣權(<span style="color:var(--up)">SP,偏多/收權利金</span>)</b>。約當點位=反推的權利價位,比現價判價內(內)/價外(外)。</p>
-  <div class="seg" id="seg">
-    <button data-m="trade" class="on">當日交易(買賣超)</button>
-    <button data-m="inc">未平倉增減</button>
-    <button data-m="amt">未平倉金額</button>
-  </div>
+  <p class="hint"><b>增減(萬)</b> = 昨晚夜盤外資實際成交的<b>買賣差額金額</b>(買方金額−賣方金額),就是「昨晚那場」的新動作。<b>夜盤淨未平倉(萬)</b> = 昨日日盤未平倉淨額 + 當晚增減(券商夜盤算法)。<b>買權 Call 增減為正=買Call(<span style="color:var(--up)">偏多</span>)</b>;<b>賣權 Put 增減為正=買Put(偏空/避險)、為負=賣Put(<span style="color:var(--up)">SP 偏多/收權利金</span>)</b>。</p>
   <div id="card"></div>
+
+  <h2 class="sec">夜盤成交明細(外資)</h2>
+  <p class="hint">昨晚夜盤外資在臺指選擇權實際成交的買方 / 賣方金額與淨額(萬)、淨口數。注意:淨口數常接近 0 但淨金額不為 0 —— 代表<b>買進均價與賣出均價不同</b>(例如買貴賣便宜=淨流入看多)。</p>
+  <div id="detail"></div>
 
   <div class="foot" id="foot"></div>
 </div>
 
 <script>
-const DATA = {"meta":{"data_date":"2026-12-16","prev_date":"2026-12-15","updated":"2026-12-17 09:32","eq_spot":36780,"eq_exp":"202612F3","tx_contract":"202701","tx_night_close":37849.0,"tx_overnight_chg":934,"tx_overnight_pct":2.53,"tx_night_date":"2026-12-17"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":28022,"s":14523,"net":13499,"ba":834163,"sa":212014,"amt":622149,"db":-20133,"ds":-15466,"dnet":-4667,"dba":561718,"dsa":134889,"damt":426829,"tb":150578,"tba":1429508,"ts":144111,"tsa":1043626},"put":{"b":6314,"s":7382,"net":-1068,"ba":428218,"sa":600625,"amt":-172407,"db":-21581,"ds":-20394,"dnet":-1187,"dba":-4099334,"dsa":-4025222,"damt":-74112,"tb":149614,"tba":1073740,"ts":152358,"tsa":1124469},"dir_net":14567,"dir":"偏多","dir_chg":-3480,"eq_trade":{"bc":37750,"sc":37950,"bp":35500,"sp":35550},"eq_stock":{"bc":36650,"sc":37350,"bp":38000,"sp":38300}}};
+const DATA = {"meta":{"data_date":"2026-12-16","prev_date":"2026-12-15","updated":"2026-12-17 09:46","eq_spot":36780,"eq_exp":"202612F3","tx_contract":"202701","tx_night_close":37849.0,"tx_overnight_chg":934,"tx_overnight_pct":2.53,"tx_night_date":"2026-12-17","night_date":"2026-12-17"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":28022,"s":14523,"net":13499,"ba":834163,"sa":212014,"amt":622149,"db":-20133,"ds":-15466,"dnet":-4667,"dba":561718,"dsa":134889,"damt":426829,"tb":150578,"tba":1429508,"ts":144111,"tsa":1043626},"put":{"b":6314,"s":7382,"net":-1068,"ba":428218,"sa":600625,"amt":-172407,"db":-21581,"ds":-20394,"dnet":-1187,"dba":-4099334,"dsa":-4025222,"damt":-74112,"tb":149614,"tba":1073740,"ts":152358,"tsa":1124469},"dir_net":14567,"dir":"偏多","dir_chg":-3480,"eq_trade":{"bc":37750,"sc":37950,"bp":35500,"sp":35550},"eq_stock":{"bc":36650,"sc":37350,"bp":38000,"sp":38300}},"night_opt":{"date":"2026-12-17","call":{"bq":19217,"ba":265677,"sq":19220,"sa":250561,"nq":-3,"na":15116},"put":{"bq":19320,"ba":225942,"sq":19582,"sa":224335,"nq":-262,"na":1607}}};
 const M = DATA.meta;
-const FI = DATA.fi;
+const FI = DATA.fi;              // 日盤未平倉基準(外資)
+const NO = DATA.night_opt;       // 昨晚夜盤外資 Call/Put {bq,ba,sq,sa,nq,na} (a=千元)
 const comma = n => Number(n).toLocaleString('en-US');
 const sgn = x => x==null?'—':(x>0?'+':(x<0?'−':''))+comma(Math.abs(x));
 const wan = x => Math.round(x/10);   // 千元 -> 萬元
 
 document.getElementById('du').textContent =
-  `外資部位資料日 ${M.data_date||'—'}　vs 前日 ${M.prev_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`;
+  `昨晚夜盤資料日 ${M.night_date||'—'}　日盤未平倉基準 ${M.data_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`;
 
-// 頭條:台指期夜盤漲跌 + 外資方向
+// --- 夜盤增減(萬)與累計未平倉(萬) ---
+const incC = NO?wan(NO.call.na):null, incP = NO?wan(NO.put.na):null;
+const incTot = (incC!=null&&incP!=null)?(incC-incP):null;          // Call−Put 合計增減
+const dayC = FI?FI.call.amt:0, dayP = FI?FI.put.amt:0;             // 日盤未平倉淨額(千)
+const cumC = NO?wan(dayC+NO.call.na):(FI?wan(dayC):null);
+const cumP = NO?wan(dayP+NO.put.na):(FI?wan(dayP):null);
+const cumTot = (cumC!=null&&cumP!=null)?(cumC-cumP):null;
+// 夜盤方向:合計增減 > 0 = 外資夜盤偏多(買Call淨流入 > 買Put)
+const nDir = incTot==null?'—':(incTot>0?'偏多':(incTot<0?'偏空':'中性'));
+const nCls = incTot==null?'':(incTot>0?'up':(incTot<0?'down':''));
 const ovCls = M.tx_overnight_chg>0?'up':(M.tx_overnight_chg<0?'down':'');
-const dir = FI?FI.dir:'—';
-const dCls = dir==='偏多'?'up':(dir==='偏空'?'down':'');
-const putNetWan = FI?wan(FI.put.tba-FI.put.tsa):null;   // 當日 Put 淨買賣超(萬)
+
 document.getElementById('heads').innerHTML = `
   <div class="head ${ovCls}">
     <div class="lab">台指期夜盤(${M.tx_contract||'—'}) vs 前一日收</div>
     <div class="big num">${sgn(M.tx_overnight_chg)}</div>
     <div class="sub">夜盤收 <b class="num">${M.tx_night_close!=null?comma(M.tx_night_close):'—'}</b> · ${M.tx_overnight_pct!=null?(M.tx_overnight_pct>0?'+':'')+M.tx_overnight_pct+'%':'—'}</div>
   </div>
-  <div class="head ${dCls}">
-    <div class="lab">外資選擇權方向(未平倉方向淨)</div>
-    <div class="big">${dir}</div>
-    <div class="sub">方向淨 <b class="num">${FI?sgn(FI.dir_net):'—'}</b> 口${FI&&FI.dir_chg!=null?' · 較前日 <b class="num">'+sgn(FI.dir_chg)+'</b>':''}</div>
+  <div class="head ${nCls}">
+    <div class="lab">外資夜盤選擇權(Call−Put 增減合計)</div>
+    <div class="big">${nDir}</div>
+    <div class="sub">合計增減 <b class="num">${sgn(incTot)}</b> 萬　Call <b class="num">${sgn(incC)}</b> · Put <b class="num">${sgn(incP)}</b></div>
   </div>`;
 
 // 一句話解讀(含背離)
 (function(){
-  if(!FI){document.getElementById('callout').innerHTML='讀不到外資資料。';return;}
-  const cNet=wan(FI.call.tba-FI.call.tsa), pNet=putNetWan;
-  const putTxt = pNet<0?`淨<b>賣</b>賣權 <b class="num">${sgn(pNet)}</b>萬(<span class="up">SP</span>)`:`淨買賣權 <b class="num">${sgn(pNet)}</b>萬`;
-  let txt=`外資今日 <b class="${dCls}">${dir}</b> —— 買權淨${cNet>=0?'買':'賣'} <b class="num">${sgn(cNet)}</b>萬、${putTxt}。`;
-  const priceUp=M.tx_overnight_chg>0, posUp=dir==='偏多';
-  if(M.tx_overnight_chg!=null && dir!=='中性' && priceUp!==posUp){
-    txt+=` ⚠️ <b>背離</b>:台指期夜盤${priceUp?'漲':'跌'} <b class="num ${ovCls}">${sgn(M.tx_overnight_chg)}</b>,但外資部位${posUp?'偏多':'偏空'}。`;
+  const co=document.getElementById('callout');
+  if(!NO){co.innerHTML='昨晚夜盤選擇權尚無資料(可能尚未公布或非交易日)。';return;}
+  const callTxt = incC>=0?`買權淨<b>買</b> <b class="num">${sgn(incC)}</b>萬(<span class="up">偏多</span>)`:`買權淨<b>賣</b> <b class="num">${sgn(incC)}</b>萬`;
+  const putTxt = incP<0?`賣權淨<b>賣</b> <b class="num">${sgn(incP)}</b>萬(<span class="up">SP 偏多</span>)`:`賣權淨<b>買</b> <b class="num">${sgn(incP)}</b>萬(偏空/避險)`;
+  let txt=`外資<b>昨晚夜盤</b> <b class="${nCls}">${nDir}</b> —— ${callTxt}、${putTxt}。`;
+  const priceUp=M.tx_overnight_chg>0, posUp=incTot>0;
+  if(M.tx_overnight_chg!=null && incTot!=0 && priceUp!==posUp){
+    txt+=` ⚠️ <b>背離</b>:台指期夜盤${priceUp?'漲':'跌'} <b class="num ${ovCls}">${sgn(M.tx_overnight_chg)}</b>,但外資選擇權夜盤${posUp?'偏多':'偏空'}。`;
   }
-  document.getElementById('callout').innerHTML=txt;
+  if(cumP!=null&&cumP<0) txt+=`　日盤未平倉結構:Put 仍大額淨空 <b class="num up">${sgn(cumP)}</b>萬(<span class="up">SP 結構未變</span>)。`;
+  co.innerHTML=txt;
 })();
 
-// 外資卡(三模式,仿法人OP頁)
-let mode='trade';
-const EQ=M.eq_spot;
-const eqS2=(k,isCall)=>{ if(k==null||!EQ) return '<span class="dim">—</span>'; const itm=isCall?k<EQ:k>EQ;
-  return `~${comma(k)}<small class="${itm?'itm':'otm'}">${itm?'內':'外'}</small>`; };
-const MODES={
-  trade:{hdr:['買方(萬)','賣方(萬)','淨(萬)'],      pick:o=>[wan(o.tba),wan(o.tsa),wan(o.tba-o.tsa)], signed:false, eqkey:'eq_trade', eqhdr:'約當點位(當日)'},
-  inc:  {hdr:['買方增減(口)','賣方增減(口)','淨增減(口)'], pick:o=>[o.db,o.ds,o.dnet],                  signed:true,  eqkey:'eq_trade', eqhdr:'約當點位(當日)'},
-  amt:  {hdr:['買方(萬)','賣方(萬)','淨額(萬)'],     pick:o=>[wan(o.ba),wan(o.sa),wan(o.amt)],         signed:false, eqkey:'eq_stock', eqhdr:'約當點位(持倉)'},
-};
-function renderCard(){
-  if(!FI){document.getElementById('card').innerHTML='<div class="inst">讀不到外資資料(請先跑 三大法人選擇權_抓取.py)。</div>';return;}
-  const MM=MODES[mode];
-  const cell=(v,signed)=> signed?sgn(v):comma(v);
-  const eq=FI[MM.eqkey]||{};
-  const cls=dir==='偏多'?'up':(dir==='偏空'?'down':'rest');
-  const chg=FI.dir_chg==null?'':`　較前日 <b class="num ${FI.dir_chg>0?'bull':(FI.dir_chg<0?'bear':'')}">${sgn(FI.dir_chg)}</b>`;
-  const row=(labcls,lab,o,eqB,eqS,isCall,sp)=>{
-    const vv=MM.pick(o);
-    return `<tr><td class="l ${labcls}">${lab}${sp?'<span class="tagx">SP 淨賣</span>':''}</td>`+
-      `<td class="num">${cell(vv[0],MM.signed)}</td>`+
-      `<td class="num">${cell(vv[1],MM.signed)}</td>`+
-      `<td class="num ${netcls(vv[2])}">${sgn(vv[2])}</td>`+
-      `<td class="apc">買${eqS2(eqB,isCall)}<br><span class="dim">賣${eqS2(eqS,isCall)}</span></td></tr>`;
-  };
-  const putSP = MM.pick(FI.put)[2] < 0;   // 該模式下 Put 淨為負 = SP
-  document.getElementById('card').innerHTML = `<div class="inst">
+// --- 主表:外資夜盤選擇權買賣差額(夜盤淨未平倉 + 增減,仿券商) ---
+function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
+(function(){
+  const el=document.getElementById('card');
+  if(!NO){el.innerHTML='<div class="inst">昨晚夜盤選擇權尚無資料。</div>';return;}
+  const row=(labcls,lab,cum,inc,sp)=>
+    `<tr><td class="l ${labcls}">${lab}${sp?'<span class="tagx">SP 淨賣</span>':''}</td>`+
+    `<td class="num ${netcls(cum)}">${sgn(cum)}</td>`+
+    `<td class="num ${netcls(inc)}">${sgn(inc)}</td></tr>`;
+  const putSP = (cumP!=null&&cumP<0);
+  el.innerHTML = `<div class="inst">
     <div class="ih">
       <span class="nm">外資</span>
-      <span class="pill ${cls}">${dir}</span>
-      <span class="dnet">方向淨 <b class="num ${FI.dir_net>0?'bull':(FI.dir_net<0?'bear':'')}">${sgn(FI.dir_net)}</b> 口${chg}</span>
+      <span class="pill ${nCls||'rest'}">${nDir}</span>
+      <span class="dnet">昨晚 ${M.night_date||'—'}　合計增減 <b class="num ${netcls(incTot)}">${sgn(incTot)}</b> 萬</span>
     </div>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th class="l">　</th><th>${MM.hdr[0]}</th><th>${MM.hdr[1]}</th><th>${MM.hdr[2]}</th><th>${MM.eqhdr}</th></tr></thead>
-      <tbody>${row('cc','買權 Call',FI.call,eq.bc,eq.sc,true,false)}${row('pp','賣權 Put',FI.put,eq.bp,eq.sp,false,putSP)}</tbody>
+      <thead><tr><th class="l">　</th><th>夜盤淨未平倉(萬)</th><th>增減(萬)</th></tr></thead>
+      <tbody>
+        ${row('cc','買權 Call',cumC,incC,false)}
+        ${row('pp','賣權 Put',cumP,incP,putSP)}
+        <tr style="border-top:2px solid var(--line)"><td class="l">Call − Put 合計</td>
+          <td class="num ${netcls(cumTot)}">${sgn(cumTot)}</td>
+          <td class="num ${netcls(incTot)}">${sgn(incTot)}</td></tr>
+      </tbody>
     </table></div>
   </div>`;
-}
-function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
-renderCard();
-document.getElementById('seg').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  mode=b.dataset.m;
-  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
-  renderCard();
-});
+})();
+
+// --- 明細表:夜盤成交 買方/賣方/淨額(萬) + 淨口數 ---
+(function(){
+  const el=document.getElementById('detail');
+  if(!NO){el.innerHTML='';return;}
+  const row=(labcls,lab,o)=>
+    `<tr><td class="l ${labcls}">${lab}</td>`+
+    `<td class="num">${comma(wan(o.ba))}</td>`+
+    `<td class="num">${comma(wan(o.sa))}</td>`+
+    `<td class="num ${netcls(o.na)}">${sgn(wan(o.na))}</td>`+
+    `<td class="num ${netcls(o.nq)}">${sgn(o.nq)}</td></tr>`;
+  el.innerHTML = `<div class="inst"><div style="overflow-x:auto"><table>
+    <thead><tr><th class="l">　</th><th>買方(萬)</th><th>賣方(萬)</th><th>淨額(萬)</th><th>淨口數</th></tr></thead>
+    <tbody>${row('cc','買權 Call',NO.call)}${row('pp','賣權 Put',NO.put)}</tbody>
+  </table></div></div>`;
+})();
 
 document.getElementById('foot').innerHTML =
-  `<b>資料來源</b> = TAIFEX「三大法人－選擇權買賣權分計」臺指選擇權,取<b>外資及陸資</b>。與『法人OP』頁同一份資料(本頁只取外資)。資料日 ${M.data_date||'—'}。<br>`+
-  `<b>當日交易(買賣超)</b> = 今天實際成交的買方/賣方金額(萬)與淨額,淨=買−賣=<b>外資今日買賣超(增減金額)</b>。<b>未平倉增減</b>=今日持倉口數變化;<b>未平倉金額</b>=存量持倉淨額(萬)。<br>`+
-  `<b>SP 判讀</b> = Put 淨為負代表外資在賣權站<b>賣方</b>(Sell Put),收權利金的偏多/中性操作,非看跌。<b>方向淨口數</b> = (買權淨) − (賣權淨)。<br>`+
-  `<b>約當點位</b> = 用成交均價(交易金額÷口數)反推近月(${M.eq_exp||'—'})逐履約價結算價的等值履約價,比約當現價(~${M.eq_spot?comma(M.eq_spot):'—'})判價內(內)/價外(外)。假設近月、跨到期月失真,僅粗略定位。<br>`+
-  `<b>台指期夜盤漲跌</b> = 夜盤量最大契約(${M.tx_contract||'—'})夜盤收 vs 前一完成日盤同契約收。<b>TAIFEX 三大法人無純夜盤單獨一份</b>,是每日(全場)一份、隔夜算進隔天、早上即出,與券商「夜盤資訊」同源。方向僅供參考,非投資建議。更新於 ${M.updated}。`;
+  `<b>資料來源</b> = TAIFEX「三大法人－選擇權買賣權分計－<b>夜盤(盤後交易時段)</b>」臺指選擇權,取<b>外資及陸資</b>。這是真正「昨晚那場」夜盤的外資成交(夜盤報表自 2021/11 起公開,早上即出,與券商夜盤資訊同源)。夜盤資料日 ${M.night_date||'—'}。<br>`+
+  `<b>增減(萬)</b> = 昨晚夜盤外資買方金額 − 賣方金額(買賣差額)。<b>夜盤淨未平倉(萬)</b> = 昨日日盤未平倉淨額(資料日 ${M.data_date||'—'}) + 當晚增減,複製券商「夜盤淨未平倉」算法。<br>`+
+  `<b>SP 判讀</b> = 賣權 Put 增減為負 = 外資淨<b>賣</b>賣權(Sell Put),收權利金的偏多/中性;夜盤淨未平倉 Put 為負 = 存量 SP 結構。<b>Call−Put 合計</b> 為正 = 夜盤買盤偏向買權(偏多)。<br>`+
+  `<b>淨口數常接近 0 但淨金額不為 0</b>:買進均價 ≠ 賣出均價(買貴賣便宜=看多淨流入)。<b>台指期夜盤漲跌</b> = 夜盤量最大契約(${M.tx_contract||'—'})夜盤收 vs 前一完成日盤同契約收。方向僅供參考,非投資建議。更新於 ${M.updated}。`;
 
 // theme
 const tb=document.getElementById('theme');
