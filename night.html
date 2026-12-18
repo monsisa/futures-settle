@@ -124,7 +124,7 @@
 </div>
 
 <script>
-const DATA = {"meta":{"data_date":"2026-12-17","prev_date":"2026-12-16","updated":"2026-12-18 02:56","eq_spot":38356,"eq_exp":"202612F3","tx_contract":"202701","tx_night_close":37849.0,"tx_overnight_chg":934,"tx_overnight_pct":2.53,"tx_night_date":"2026-12-17","night_date":null},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":34991,"s":19814,"net":15177,"ba":2018711,"sa":548384,"amt":1470327,"db":6969,"ds":5291,"dnet":1678,"dba":1184548,"dsa":336370,"damt":848178,"tb":42934,"tba":608971,"ts":41256,"tsa":573625},"put":{"b":13390,"s":14779,"net":-1389,"ba":347011,"sa":433433,"amt":-86422,"db":7076,"ds":7397,"dnet":-321,"dba":-81207,"dsa":-167192,"damt":85985,"tb":49055,"tba":550829,"ts":49376,"tsa":543690},"dir_net":16566,"dir":"偏多","dir_chg":1999,"eq_trade":{"bc":38450,"sc":38500,"bp":38000,"sp":38000},"eq_stock":{"bc":37250,"sc":38000,"bp":38650,"sp":38750}},"night_opt":null};
+const DATA = {"meta":{"data_date":"2026-12-17","prev_date":"2026-12-16","updated":"2026-12-18 09:18","eq_spot":38356,"eq_exp":"202612F3","tx_contract":"202701","tx_night_close":40075.0,"tx_overnight_chg":1546,"tx_overnight_pct":4.01,"tx_night_date":"2026-12-18","night_date":"2026-12-18","night_fresh":true,"night_seen":"2026-12-18"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":34991,"s":19814,"net":15177,"ba":2018711,"sa":548384,"amt":1470327,"db":6969,"ds":5291,"dnet":1678,"dba":1184548,"dsa":336370,"damt":848178,"tb":42934,"tba":608971,"ts":41256,"tsa":573625},"put":{"b":13390,"s":14779,"net":-1389,"ba":347011,"sa":433433,"amt":-86422,"db":7076,"ds":7397,"dnet":-321,"dba":-81207,"dsa":-167192,"damt":85985,"tb":49055,"tba":550829,"ts":49376,"tsa":543690},"dir_net":16566,"dir":"偏多","dir_chg":1999,"eq_trade":{"bc":38450,"sc":38500,"bp":38000,"sp":38000},"eq_stock":{"bc":37250,"sc":38000,"bp":38650,"sp":38750}},"night_opt":{"date":"2026-12-18","call":{"bq":40811,"ba":462330,"sq":40762,"sa":459910,"nq":49,"na":2420},"put":{"bq":43114,"ba":316632,"sq":44951,"sa":325341,"nq":-1837,"na":-8709}}};
 const M = DATA.meta;
 const FI = DATA.fi;              // 日盤未平倉基準(外資)
 const NO = DATA.night_opt;       // 昨晚夜盤外資 Call/Put {bq,ba,sq,sa,nq,na} (a=千元)
@@ -132,19 +132,23 @@ const comma = n => Number(n).toLocaleString('en-US');
 const sgn = x => x==null?'—':(x>0?'+':(x<0?'−':''))+comma(Math.abs(x));
 const wan = x => Math.round(x/10);   // 千元 -> 萬元
 
-document.getElementById('du').textContent =
-  `昨晚夜盤資料日 ${M.night_date||'—'}　日盤未平倉基準 ${M.data_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`;
+const FRESH = !!NO;                 // night_opt 只在「新鮮」(夜盤日>日盤基準日)時才帶進來
+const dim = s => `<span style="color:var(--ink-faint)">${s}</span>`;
+
+document.getElementById('du').innerHTML = FRESH
+  ? `昨晚夜盤資料日 ${M.night_date||'—'}　日盤未平倉基準 ${M.data_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`
+  : `⏳ 今晚夜盤尚未公布(約台北 05:00 後)　日盤未平倉基準 ${M.data_date||'—'}　台指期夜盤 ${M.tx_night_date||'—'}`;
 
 // --- 夜盤增減(萬)與累計未平倉(萬) ---
-const incC = NO?wan(NO.call.na):null, incP = NO?wan(NO.put.na):null;
+const incC = FRESH?wan(NO.call.na):null, incP = FRESH?wan(NO.put.na):null;
 const incTot = (incC!=null&&incP!=null)?(incC-incP):null;          // Call−Put 合計增減
-const dayC = FI?FI.call.amt:0, dayP = FI?FI.put.amt:0;             // 日盤未平倉淨額(千)
-const cumC = NO?wan(dayC+NO.call.na):(FI?wan(dayC):null);
-const cumP = NO?wan(dayP+NO.put.na):(FI?wan(dayP):null);
+const dayC = FI?FI.call.amt:null, dayP = FI?FI.put.amt:null;       // 日盤未平倉淨額(千)
+const cumC = dayC==null?null:wan(dayC+(FRESH?NO.call.na:0));
+const cumP = dayP==null?null:wan(dayP+(FRESH?NO.put.na:0));
 const cumTot = (cumC!=null&&cumP!=null)?(cumC-cumP):null;
 // 夜盤方向:合計增減 > 0 = 外資夜盤偏多(買Call淨流入 > 買Put)
-const nDir = incTot==null?'—':(incTot>0?'偏多':(incTot<0?'偏空':'中性'));
-const nCls = incTot==null?'':(incTot>0?'up':(incTot<0?'down':''));
+const nDir = !FRESH?'待公布':(incTot>0?'偏多':(incTot<0?'偏空':'中性'));
+const nCls = !FRESH?'':(incTot>0?'up':(incTot<0?'down':''));
 const ovCls = M.tx_overnight_chg>0?'up':(M.tx_overnight_chg<0?'down':'');
 
 document.getElementById('heads').innerHTML = `
@@ -156,13 +160,20 @@ document.getElementById('heads').innerHTML = `
   <div class="head ${nCls}">
     <div class="lab">外資夜盤選擇權(Call−Put 增減合計)</div>
     <div class="big">${nDir}</div>
-    <div class="sub">合計增減 <b class="num">${sgn(incTot)}</b> 萬　Call <b class="num">${sgn(incC)}</b> · Put <b class="num">${sgn(incP)}</b></div>
+    <div class="sub">${FRESH
+      ? `合計增減 <b class="num">${sgn(incTot)}</b> 萬　Call <b class="num">${sgn(incC)}</b> · Put <b class="num">${sgn(incP)}</b>`
+      : `今晚那場約台北 <b>05:00</b> 後公布,屆時自動更新`}</div>
   </div>`;
 
-// 一句話解讀(含背離)
+// 一句話解讀(含背離 / 待公布)
 (function(){
   const co=document.getElementById('callout');
-  if(!NO){co.innerHTML='昨晚夜盤選擇權尚無資料(可能尚未公布或非交易日)。';return;}
+  if(!FI){co.innerHTML='讀不到外資資料(請先跑 三大法人選擇權_抓取.py)。';return;}
+  if(!FRESH){
+    let t=`⏳ <b>今晚(昨晚)夜盤選擇權資料尚未公布</b>(TAIFEX 盤後三大法人約台北 <b>05:00</b> 後才出)。以下為最新<b>日盤收盤</b>(資料日 ${M.data_date||'—'})外資未平倉持倉結構;等今晚那場公布後、下次更新即顯示增減。`;
+    if(cumP!=null&&cumP<0) t+=`　目前結構:Put 大額淨空 <b class="num up">${sgn(cumP)}</b>萬(<span class="up">SP 偏多/收權利金</span>)。`;
+    co.innerHTML=t; return;
+  }
   const callTxt = incC>=0?`買權淨<b>買</b> <b class="num">${sgn(incC)}</b>萬(<span class="up">偏多</span>)`:`買權淨<b>賣</b> <b class="num">${sgn(incC)}</b>萬`;
   const putTxt = incP<0?`賣權淨<b>賣</b> <b class="num">${sgn(incP)}</b>萬(<span class="up">SP 偏多</span>)`:`賣權淨<b>買</b> <b class="num">${sgn(incP)}</b>萬(偏空/避險)`;
   let txt=`外資<b>昨晚夜盤</b> <b class="${nCls}">${nDir}</b> —— ${callTxt}、${putTxt}。`;
@@ -178,17 +189,20 @@ document.getElementById('heads').innerHTML = `
 function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
 (function(){
   const el=document.getElementById('card');
-  if(!NO){el.innerHTML='<div class="inst">昨晚夜盤選擇權尚無資料。</div>';return;}
+  if(!FI){el.innerHTML='<div class="inst">讀不到外資資料(請先跑 三大法人選擇權_抓取.py)。</div>';return;}
+  const incCell = v => FRESH?`<td class="num ${netcls(v)}">${sgn(v)}</td>`:`<td>${dim('待公布')}</td>`;
   const row=(labcls,lab,cum,inc,sp)=>
     `<tr><td class="l ${labcls}">${lab}${sp?'<span class="tagx">SP 淨賣</span>':''}</td>`+
-    `<td class="num ${netcls(cum)}">${sgn(cum)}</td>`+
-    `<td class="num ${netcls(inc)}">${sgn(inc)}</td></tr>`;
+    `<td class="num ${netcls(cum)}">${sgn(cum)}</td>`+incCell(inc)+`</tr>`;
   const putSP = (cumP!=null&&cumP<0);
+  const pill = FRESH?`<span class="pill ${nCls||'rest'}">${nDir}</span>`:`<span class="pill rest">夜盤待公布</span>`;
+  const dnet = FRESH
+    ? `昨晚 ${M.night_date||'—'}　合計增減 <b class="num ${netcls(incTot)}">${sgn(incTot)}</b> 萬`
+    : `日盤收盤 ${M.data_date||'—'}　今晚夜盤 ${dim('待公布')}`;
   el.innerHTML = `<div class="inst">
     <div class="ih">
-      <span class="nm">外資</span>
-      <span class="pill ${nCls||'rest'}">${nDir}</span>
-      <span class="dnet">昨晚 ${M.night_date||'—'}　合計增減 <b class="num ${netcls(incTot)}">${sgn(incTot)}</b> 萬</span>
+      <span class="nm">外資</span>${pill}
+      <span class="dnet">${dnet}</span>
     </div>
     <div style="overflow-x:auto"><table>
       <thead><tr><th class="l">　</th><th>夜盤淨未平倉(萬)</th><th>增減(萬)</th></tr></thead>
@@ -196,8 +210,7 @@ function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
         ${row('cc','買權 Call',cumC,incC,false)}
         ${row('pp','賣權 Put',cumP,incP,putSP)}
         <tr style="border-top:2px solid var(--line)"><td class="l">Call − Put 合計</td>
-          <td class="num ${netcls(cumTot)}">${sgn(cumTot)}</td>
-          <td class="num ${netcls(incTot)}">${sgn(incTot)}</td></tr>
+          <td class="num ${netcls(cumTot)}">${sgn(cumTot)}</td>${incCell(incTot)}</tr>
       </tbody>
     </table></div>
   </div>`;
@@ -206,7 +219,7 @@ function netcls(v){return v>0?'netpos':(v<0?'netneg':'');}
 // --- 明細表:夜盤成交 買方/賣方/淨額(萬) + 淨口數 ---
 (function(){
   const el=document.getElementById('detail');
-  if(!NO){el.innerHTML='';return;}
+  if(!FRESH){el.innerHTML=`<div class="inst">${dim('今晚夜盤成交明細尚未公布(約台北 05:00 後)。')}</div>`;return;}
   const row=(labcls,lab,o)=>
     `<tr><td class="l ${labcls}">${lab}</td>`+
     `<td class="num">${comma(wan(o.ba))}</td>`+
