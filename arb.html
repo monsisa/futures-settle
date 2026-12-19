@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBAS 套利 · 債轉都到位</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;800&display=swap">
+<style>
+  :root{
+    --bg:#faf8f3; --surface:#ffffff; --stripe:#f5f1e8; --head:#f0ebe0;
+    --ink:#1b1a16; --ink-soft:#69645a; --ink-faint:#9c9583; --line:#e6e0d2; --line-soft:#efe9dd;
+    --up:#c0392b; --up-bg:rgba(192,57,43,.12); --down:#0f8a4c; --down-bg:rgba(15,138,76,.12);
+    --accent:#2a5da0; --accent-bg:rgba(42,93,160,.10); --rest-bg:#eceadf;
+    color-scheme:light;
+  }
+  :root:not([data-theme="light"]){ @media (prefers-color-scheme:dark){
+    --bg:#131209; --surface:#1b1910; --stripe:#211e14; --head:#252115;
+    --ink:#f0ede3; --ink-soft:#a69e8c; --ink-faint:#726a5a; --line:#302b20; --line-soft:#28241a;
+    --up:#ff6a5f; --up-bg:rgba(255,106,95,.14); --down:#3cc879; --down-bg:rgba(60,200,121,.14);
+    --accent:#78ade6; --accent-bg:rgba(120,173,230,.14); --rest-bg:#242116;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#131209; --surface:#1b1910; --stripe:#211e14; --head:#252115;
+    --ink:#f0ede3; --ink-soft:#a69e8c; --ink-faint:#726a5a; --line:#302b20; --line-soft:#28241a;
+    --up:#ff6a5f; --up-bg:rgba(255,106,95,.14); --down:#3cc879; --down-bg:rgba(60,200,121,.14);
+    --accent:#78ade6; --accent-bg:rgba(120,173,230,.14); --rest-bg:#242116;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;
+    font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+  .sitenav{display:flex;gap:4px;align-items:center;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;overflow-x:auto}
+  .sitenav a{flex:none;text-decoration:none;color:var(--ink-soft);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;white-space:nowrap}
+  .sitenav a:hover{background:var(--stripe);color:var(--ink)}
+  .sitenav a.active{background:var(--accent-bg);color:var(--accent)}
+  .sitenav .navtheme{margin-left:auto;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:none}
+  :root[data-theme="dark"]{color-scheme:dark}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+
+  header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+  .top-in{max-width:1040px;margin:0 auto;padding:14px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .logo{font-weight:900;font-size:19px;letter-spacing:.3px} .logo b{color:var(--accent)}
+  .tag{font-size:12.5px;color:var(--ink-soft)}
+  .du{font-size:12px;color:var(--ink-faint);margin-top:16px}
+
+  .heads{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:620px){.heads{grid-template-columns:1fr 1fr}}
+  .head{border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:14px 15px}
+  .head .lab{font-size:12px;color:var(--ink-soft);font-weight:600}
+  .head .big{font-size:23px;font-weight:900;margin-top:2px}
+  .head .big.accent{color:var(--accent)}
+  .head .sub{font-size:11.5px;color:var(--ink-soft);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head .sub b{font-weight:800;color:var(--ink)}
+
+  .callout{margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--stripe);
+    padding:12px 15px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+  .callout b{color:var(--ink);font-weight:800}
+
+  .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 12px}
+  .seg{display:inline-flex;background:var(--head);border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;padding:6px 15px;border-radius:7px;white-space:nowrap}
+  .seg button.on{background:var(--surface);color:var(--ink)}
+  .search{flex:1;min-width:160px;max-width:280px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:9px;padding:8px 12px;font-family:inherit;font-size:13px}
+  .search:focus{outline:none;border-color:var(--accent)}
+  .cnt{font-size:12.5px;color:var(--ink-faint);margin-left:auto}
+
+  h2.sec{font-size:16px;font-weight:800;margin:26px 0 4px}
+  .hint{font-size:12.5px;color:var(--ink-faint);margin:0 0 12px;line-height:1.7}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 10px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{color:var(--ink-soft);font-size:11px;font-weight:700;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface)}
+  thead th.l{text-align:left}
+  thead th:hover{color:var(--ink)}
+  thead th .ar{font-size:9px;color:var(--accent);margin-left:2px}
+  tbody td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--stripe)}
+  td.l{text-align:left;font-weight:700}
+  td.code{font-family:"JetBrains Mono",monospace;color:var(--ink-soft);font-weight:600;font-size:12px}
+  .big-amt{color:var(--accent);font-weight:800}
+  .mut{color:var(--ink-faint)}
+  .empty{padding:30px 10px;text-align:center;color:var(--ink-faint);font-size:13px}
+
+  .foot{margin-top:24px;font-size:12px;color:var(--ink-soft);line-height:1.75}
+  .foot b{color:var(--ink)} .foot code{background:var(--head);padding:1px 6px;border-radius:5px;font-family:"JetBrains Mono",monospace;font-size:11px}
+
+  .buy{color:var(--up)!important} .sell{color:var(--down)!important}
+  body .wrap, body .top-in{max-width:1320px}
+  [hidden]{display:none!important}
+  .params{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 15px}
+  .params label{font-size:12px;font-weight:600;color:var(--ink-soft);display:grid;gap:4px}
+  .params input,.ov input{width:104px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+  .params input:focus,.ov input:focus{outline:2px solid var(--accent);outline-offset:0}
+  .btn{border:1px solid var(--line);background:var(--bg);color:var(--ink-soft);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn:hover{color:var(--ink);border-color:var(--accent)}
+  .warn{margin-top:12px;border-radius:12px;border:1px solid var(--up);background:var(--up-bg);padding:10px 15px;font-size:13px}
+  tbody tr.go{cursor:pointer}
+  .xb{border:none;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:0;text-align:left}
+  .xb i{display:inline-block;width:15px;font-style:normal;font-size:10px;color:var(--accent)}
+  .pill{display:inline-block;margin-left:5px;padding:0 6px;border-radius:99px;font-size:10.5px;font-weight:700;background:var(--rest-bg);color:var(--ink-soft)}
+  tr.dt td{padding:0;text-align:left;white-space:normal;background:var(--stripe)}
+  tr.dt:hover{background:none}
+  .calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;position:sticky;left:0}
+  .calc section{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .calc h3{margin:0 0 6px;font-size:13px;font-weight:800}
+  .calc p{margin:0 0 7px;font-size:12.5px;line-height:1.65;color:var(--ink-soft)} .calc p:last-child{margin-bottom:0}
+  .calc .num{color:var(--ink)} .calc a{color:var(--accent)}
+  .ov{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
+  @media(max-width:900px){.calc{grid-template-columns:1fr;max-width:calc(100vw - 54px)}}
+</style>
+
+<nav class="sitenav">
+  <a href="index.html">🏠 總入口</a>
+  <a href="bonds.html">🔁 債轉總覽</a>
+  <a href="cb.html#inst">🏦 可轉債法人</a>
+  <a href="cb.html#cbas">🎫 CBAS成交</a>
+  <a href="cb.html#one">📈 個別CB</a>
+  <a href="arb.html" class="active">💱 CBAS套利</a>
+  <button class="navtheme" id="theme" title="深淺色">◐</button>
+</nav>
+
+<header class="top"><div class="top-in">
+  <span class="logo"><b>CBAS</b> 套利</span>
+  <span class="tag">拆解價差 / 轉換價差篩選 · 履約價為估算值</span>
+</div></header>
+
+<div class="wrap">
+  <div class="du" id="du"></div>
+  <div class="warn" id="warn" hidden></div>
+  <div class="heads" id="heads"></div>
+  <div class="callout">買進 CBAS 選擇權、馬上履約拿回可轉債,再<b>賣掉 CB</b>(拆解)或<b>轉成股票賣掉</b>(轉換),理論上還剩多少。
+    <b>履約利率是估算的</b>:券商報價沒有公開,這裡用櫃買固定收益端的成交利率代替,差 1 個百分點名單就會差很多。請當成<b>篩選名單</b>,下單前務必向券商確認實際權利金、履約價與提前履約罰金。</div>
+
+  <div class="params" id="params">
+    <label>預設履約利率(%)<input id="pRate" type="number" step="0.1" min="0" max="20"></label>
+    <label>賣 CB 成本(%)<input id="pCb" type="number" step="0.01" min="0" max="10"></label>
+    <label>賣股票成本(%)<input id="pStock" type="number" step="0.01" min="0" max="10"></label>
+    <label>其他成本(元/張)<input id="pExtra" type="number" step="50" min="0"></label>
+    <button class="btn" id="reset">恢復預設</button>
+  </div>
+
+  <div class="ctl">
+    <div class="seg" id="seg"><button data-m="hit" class="on">有價差</button><button data-m="split">拆解</button><button data-m="conv">轉換</button><button data-m="all">全部</button></div>
+    <input class="search" id="q" placeholder="輸入代號或名稱…" autocomplete="off">
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <div class="panel"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const DATA={"meta":{"date":"2026-12-17","updated":"2026-12-20 04:16","settle":"2026-12-21","dfltRate":4.5,"rateDays":60,"cost":{"cb":0.1425,"stock":0.4425,"extra":0},"psc":true,"pscOld":true,"pscTime":"2026-12-18"},"rows":[{"code":"15602","name":"中砂二","cb":120.0,"cvp":708.3,"cvpSrc":"統一","cvpAlt":null,"stock":634.0,"prem":33.5311,"lots":61,"put":100.0,"putDate":"2029-09-03","called":false,"days":988,"rate":4.019,"rateN":7,"rateLast":"2026-12-07","canconv":true,"why":null,"c0":"2026-12-04","c1":"2029-09-03","stop":null},{"code":"15697","name":"濱川七","cb":108.8,"cvp":92.5,"cvpSrc":"統一","cvpAlt":null,"stock":65.0,"prem":14.9011,"lots":9,"put":101.0025,"putDate":"2028-11-25","called":false,"days":706,"rate":3.75,"rateN":5,"rateLast":"2026-12-14","canconv":false,"why":"未到轉換起日 2027/02/26","c0":"2027-02-26","c1":"2029-11-25","stop":null},{"code":"17172","name":"長興二","cb":102.45,"cvp":75.7,"cvpSrc":"統一","cvpAlt":null,"stock":49.1,"prem":13.7732,"lots":50,"put":100.0,"putDate":"2029-06-08","called":false,"days":901,"rate":3.3,"rateN":3,"rateLast":"2026-11-04","canconv":true,"why":null,"c0":"2026-09-09","c1":"2031-06-08","stop":null},{"code":"22471","name":"汎德永業一","cb":99.85,"cvp":273.1,"cvpSrc":"統一","cvpAlt":null,"stock":200.0,"prem":6.61,"lots":4,"put":100.0,"putDate":"2028-06-26","called":false,"days":554,"rate":null,"rateN":0,"rateLast":null,"canconv":false,"why":"停止轉換 12/10~01/06","c0":"2025-09-27","c1":"2028-06-26","stop":["2026-12-10","2027-01-06"]},{"code":"23031","name":"聯電一","cb":99.95,"cvp":146.0,"cvpSrc":"統一","cvpAlt":null,"stock":86.1,"prem":14.1402,"lots":135,"put":100.0,"putDate":"2029-08-07","called":false,"days":961,"rate":3.945,"rateN":36,"rateLast":"2026-12-16","canconv":true,"why":null,"c0":"2026-11-08","c1":"2031-08-07","stop":null},{"code":"23032","name":"聯電二","cb":104.45,"cvp":130.7,"cvpSrc":"統一","cvpAlt":null,"stock":86.1,"prem":17.0871,"lots":41,"put":100.0,"putDate":"2029-09-03","called":false,"days":988,"rate":3.911,"rateN":7,"rateLast":"2026-12-02","canconv":true,"why":null,"c0":"2026-12-04","c1":"2031-09-03","stop":null},{"code":"23444","name":"華邦電四","cb":100.9,"cvp":138.3,"cvpSrc":"統一","cvpAlt":null,"stock":112.5,"prem":20.6191,"lots":2098,"put":100.0,"putDate":"2029-11-16","called":false,"days":1062,"rate":6.277,"rateN":12,"rateLast":"2026-12-17","canconv":false,"why":"未到轉換起日 2027/02/17","c0":"2027-02-17","c1":"2031-11-16","stop":null},{"code":"23445","name":"華邦電五","cb":102.4,"cvp":132.3,"cvpSrc":"統一","cvpAlt":null,"stock":112.5,"prem":22.7939,"lots":1317,"put":100.0,"putDate":"2029-11-26","called":false,"days":1072,"rate":6.317,"rateN":5,"rateLast":"2026-12-17","canconv":false,"why":"未到轉換起日 2027/02/27","c0":"2027-02-27","c1":"2031-11-26","stop":null},{"code":"24023","name":"毅嘉三","cb":107.9,"cvp":53.3,"cvpSrc":"統一","cvpAlt":null,"stock":40.2,"prem":12.67,"lots":3,"put":100.0,"putDate":"2027-11-19","called":false,"days":334,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-02-20","c1":"2028-11-19","stop":null},{"code":"24643","name":"盟立三","cb":116.9,"cvp":199.9,"cvpSrc":"統一","cvpAlt":null,"stock":180.5,"prem":26.28,"lots":10,"put":100.0,"putDate":"2028-09-07","called":false,"days":627,"rate":5.174,"rateN":8,"rateLast":"2026-11-03","canconv":true,"why":null,"c0":"2026-12-08","c1":"2029-09-07","stop":null},{"code":"24672","name":"志聖二","cb":123.0,"cvp":248.5,"cvpSrc":"統一","cvpAlt":null,"stock":277.0,"prem":28.7,"lots":10,"put":100.0,"putDate":"2028-01-09","called":false,"days":385,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-04-10","c1":"2029-01-09","stop":null},{"code":"24922","name":"華新科二","cb":90.5,"cvp":497.0,"cvpSrc":"統一","cvpAlt":null,"stock":240.5,"prem":7.5244,"lots":27,"put":100.0,"putDate":"2029-11-06","called":false,"days":1052,"rate":6.074,"rateN":8,"rateLast":"2026-12-03","canconv":false,"why":"未到轉換起日 2027/02/07","c0":"2027-02-07","c1":"2031-11-06","stop":null},{"code":"30062","name":"晶豪科二","cb":103.7,"cvp":308.0,"cvpSrc":"統一","cvpAlt":null,"stock":193.5,"prem":14.8181,"lots":16,"put":100.0,"putDate":"2029-10-02","called":false,"days":1017,"rate":3.249,"rateN":14,"rateLast":"2026-12-08","canconv":false,"why":"未到轉換起日 2027/01/03","c0":"2027-01-03","c1":"2029-10-02","stop":null},{"code":"30166","name":"嘉晶六","cb":115.0,"cvp":104.8,"cvpSrc":"統一","cvpAlt":null,"stock":78.2,"prem":32.41,"lots":1,"put":100.0,"putDate":"2029-08-18","called":false,"days":972,"rate":5.627,"rateN":4,"rateLast":"2026-11-11","canconv":true,"why":null,"c0":"2026-11-19","c1":"2029-08-18","stop":null},{"code":"30338","name":"威健八","cb":99.0,"cvp":35.29,"cvpSrc":"統一","cvpAlt":null,"stock":34.6,"prem":20.0554,"lots":435,"put":100.0,"putDate":"2029-12-03","called":false,"days":1079,"rate":7.092,"rateN":3,"rateLast":"2026-12-14","canconv":false,"why":"未到轉換起日 2027/03/04","c0":"2027-03-04","c1":"2031-12-03","stop":null},{"code":"30454","name":"台灣大四","cb":113.7,"cvp":113.5,"cvpSrc":"統一","cvpAlt":null,"stock":127.0,"prem":18.1267,"lots":3,"put":100.0,"putDate":"2028-02-24","called":false,"days":431,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2025-05-25","c1":"2030-02-24","stop":null},{"code":"30811","name":"聯亞一","cb":133.0,"cvp":1757.9,"cvpSrc":"統一","cvpAlt":null,"stock":1560.0,"prem":41.5065,"lots":20,"put":100.0,"putDate":"2029-08-12","called":false,"days":966,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-11-13","c1":"2029-08-12","stop":null},{"code":"30812","name":"聯亞二","cb":108.5,"cvp":2168.8,"cvpSrc":"統一","cvpAlt":null,"stock":1560.0,"prem":25.68,"lots":2,"put":100.0,"putDate":"2029-08-13","called":false,"days":967,"rate":5.774,"rateN":9,"rateLast":"2026-12-16","canconv":true,"why":null,"c0":"2026-11-14","c1":"2029-08-13","stop":null},{"code":"32609","name":"威剛九","cb":104.4,"cvp":410.2,"cvpSrc":"統一","cvpAlt":null,"stock":313.0,"prem":13.4367,"lots":49,"put":102.01,"putDate":"2028-09-18","called":false,"days":638,"rate":4.488,"rateN":16,"rateLast":"2026-11-17","canconv":false,"why":"未到轉換起日 2026/12/19","c0":"2026-12-19","c1":"2029-09-18","stop":null},{"code":"33245","name":"雙鴻五","cb":131.0,"cvp":726.1,"cvpSrc":"統一","cvpAlt":null,"stock":863.0,"prem":32.47,"lots":5,"put":101.5075,"putDate":"2027-07-31","called":false,"days":223,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2024-11-01","c1":"2029-07-31","stop":null},{"code":"33247","name":"雙鴻七","cb":116.4,"cvp":1092.5,"cvpSrc":"統一","cvpAlt":null,"stock":863.0,"prem":26.29,"lots":3,"put":101.5075,"putDate":"2029-03-16","called":false,"days":817,"rate":4.207,"rateN":5,"rateLast":"2026-12-09","canconv":true,"why":null,"c0":"2026-06-17","c1":"2031-03-16","stop":null},{"code":"34793","name":"安勤三","cb":103.7,"cvp":105.3,"cvpSrc":"統一","cvpAlt":121.5,"stock":109.5,"prem":3.06,"lots":31,"put":100.0,"putDate":"2027-01-22","called":false,"days":33,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2024-04-23","c1":"2027-01-22","stop":null},{"code":"34913","name":"昇達科三","cb":124.85,"cvp":1778.5,"cvpSrc":"統一","cvpAlt":null,"stock":1555.0,"prem":39.9024,"lots":21,"put":100.0,"putDate":"2029-06-09","called":false,"days":902,"rate":4.0,"rateN":1,"rateLast":"2026-10-30","canconv":true,"why":null,"c0":"2026-09-10","c1":"2031-06-09","stop":null},{"code":"35122","name":"皇龍二","cb":100.0,"cvp":20.5,"cvpSrc":"統一","cvpAlt":null,"stock":16.75,"prem":6.12,"lots":5,"put":100.5,"putDate":"2028-08-18","called":false,"days":607,"rate":3.107,"rateN":2,"rateLast":"2026-12-08","canconv":true,"why":null,"c0":"2026-11-19","c1":"2029-08-18","stop":null},{"code":"35181","name":"柏騰一","cb":106.0,"cvp":34.9,"cvpSrc":"統一","cvpAlt":35.0,"stock":29.85,"prem":8.4651,"lots":39,"put":100.0,"putDate":"2027-08-15","called":false,"days":238,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2024-11-16","c1":"2027-08-15","stop":null},{"code":"35266","name":"凡甲六","cb":113.05,"cvp":188.7,"cvpSrc":"統一","cvpAlt":null,"stock":206.5,"prem":17.3086,"lots":535,"put":100.0,"putDate":"2027-01-29","called":false,"days":40,"rate":5.5,"rateN":2,"rateLast":"2026-12-17","canconv":true,"why":null,"c0":"2024-04-30","c1":"2029-01-29","stop":null},{"code":"35833","name":"辛耘三","cb":100.0,"cvp":844.0,"cvpSrc":"統一","cvpAlt":null,"stock":385.5,"prem":14.114,"lots":5,"put":100.0,"putDate":"2029-07-30","called":false,"days":953,"rate":3.75,"rateN":1,"rateLast":"2026-10-13","canconv":true,"why":null,"c0":"2026-10-31","c1":"2029-07-30","stop":null},{"code":"35834","name":"辛耘四","cb":101.0,"cvp":825.0,"cvpSrc":"統一","cvpAlt":null,"stock":385.5,"prem":15.14,"lots":8,"put":100.0,"putDate":"2029-09-22","called":false,"days":1007,"rate":3.756,"rateN":8,"rateLast":"2026-11-02","canconv":false,"why":"未到轉換起日 2026/12/23","c0":"2026-12-23","c1":"2029-09-22","stop":null},{"code":"35872","name":"閎康二","cb":112.55,"cvp":193.8,"cvpSrc":"統一","cvpAlt":null,"stock":165.0,"prem":22.88,"lots":3,"put":100.0,"putDate":"2029-02-04","called":false,"days":777,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-05-05","c1":"2031-02-04","stop":null},{"code":"36054","name":"宏致四","cb":134.0,"cvp":86.5,"cvpSrc":"統一","cvpAlt":null,"stock":112.5,"prem":42.44,"lots":1,"put":100.0,"putDate":"2028-07-06","called":false,"days":564,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-10-07","c1":"2029-07-06","stop":null},{"code":"36913","name":"碩禾三","cb":120.5,"cvp":113.0,"cvpSrc":"統一","cvpAlt":118.0,"stock":117.5,"prem":21.758,"lots":5,"put":100.0,"putDate":"2027-08-30","called":false,"days":253,"rate":3.572,"rateN":6,"rateLast":"2026-12-09","canconv":true,"why":null,"c0":"2024-12-01","c1":"2027-08-30","stop":null},{"code":"37024","name":"大聯大四","cb":91.35,"cvp":135.0,"cvpSrc":"統一","cvpAlt":null,"stock":84.7,"prem":11.217,"lots":80,"put":100.0,"putDate":"2029-11-05","called":false,"days":1051,"rate":6.232,"rateN":15,"rateLast":"2026-12-11","canconv":false,"why":"未到轉換起日 2027/02/06","c0":"2027-02-06","c1":"2029-11-05","stop":null},{"code":"37152","name":"定穎投控二","cb":118.95,"cvp":158.0,"cvpSrc":"統一","cvpAlt":159.0,"stock":170.0,"prem":30.15,"lots":9,"put":100.0,"putDate":"2029-03-24","called":false,"days":825,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-06-25","c1":"2029-03-24","stop":null},{"code":"37171","name":"聯嘉投控一","cb":102.1,"cvp":17.3,"cvpSrc":"統一","cvpAlt":null,"stock":17.7,"prem":2.57,"lots":2,"put":100.0,"putDate":"2026-12-30","called":true,"days":10,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-04-22","c1":"2029-01-21","stop":null},{"code":"45403","name":"全球傳動三","cb":117.9,"cvp":55.6,"cvpSrc":"統一","cvpAlt":null,"stock":57.4,"prem":26.6123,"lots":136,"put":100.0,"putDate":"2029-12-04","called":false,"days":1080,"rate":3.75,"rateN":2,"rateLast":"2026-12-16","canconv":false,"why":"未到轉換起日 2027/03/05","c0":"2027-03-05","c1":"2029-12-04","stop":null},{"code":"45415","name":"晟田五","cb":106.1,"cvp":68.8,"cvpSrc":"統一","cvpAlt":null,"stock":53.0,"prem":17.3833,"lots":3,"put":100.0,"putDate":"2029-09-21","called":false,"days":1006,"rate":3.25,"rateN":3,"rateLast":"2026-11-03","canconv":false,"why":"未到轉換起日 2026/12/22","c0":"2026-12-22","c1":"2031-09-21","stop":null},{"code":"47223","name":"國精化三","cb":107.0,"cvp":140.5,"cvpSrc":"統一","cvpAlt":null,"stock":94.3,"prem":16.72,"lots":1,"put":100.0,"putDate":"2028-10-01","called":false,"days":651,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-01-02","c1":"2028-10-01","stop":null},{"code":"47491","name":"新應材一","cb":104.3,"cvp":1053.6,"cvpSrc":"統一","cvpAlt":1060.5,"stock":606.0,"prem":17.2167,"lots":6,"put":100.0,"putDate":"2029-05-28","called":false,"days":890,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-08-29","c1":"2029-05-28","stop":null},{"code":"49311","name":"新盛力一","cb":108.8,"cvp":173.3,"cvpSrc":"統一","cvpAlt":null,"stock":139.5,"prem":17.67,"lots":2,"put":100.0,"putDate":"2028-05-29","called":false,"days":526,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-08-30","c1":"2029-05-29","stop":null},{"code":"49675","name":"十銓五","cb":107.45,"cvp":205.0,"cvpSrc":"統一","cvpAlt":null,"stock":211.0,"prem":17.5,"lots":31,"put":100.0,"putDate":"2028-08-18","called":false,"days":607,"rate":5.0,"rateN":5,"rateLast":"2026-11-10","canconv":true,"why":null,"c0":"2026-11-19","c1":"2031-08-18","stop":null},{"code":"52892","name":"宜鼎二","cb":93.0,"cvp":2113.5,"cvpSrc":"統一","cvpAlt":null,"stock":770.0,"prem":5.63,"lots":1,"put":100.0,"putDate":"2029-07-01","called":false,"days":924,"rate":3.286,"rateN":6,"rateLast":"2026-11-16","canconv":true,"why":null,"c0":"2026-10-02","c1":"2029-07-01","stop":null},{"code":"53814","name":"光譜四","cb":103.9,"cvp":22.0,"cvpSrc":"統一","cvpAlt":null,"stock":16.95,"prem":15.82,"lots":1,"put":100.0,"putDate":"2029-11-11","called":false,"days":1057,"rate":3.628,"rateN":5,"rateLast":"2026-12-01","canconv":false,"why":"未到轉換起日 2027/02/12","c0":"2027-02-12","c1":"2029-11-11","stop":null},{"code":"55362","name":"聖暉二","cb":100.3,"cvp":1178.0,"cvpSrc":"統一","cvpAlt":null,"stock":685.0,"prem":8.77,"lots":1,"put":100.0,"putDate":"2028-08-04","called":false,"days":593,"rate":3.5,"rateN":1,"rateLast":"2026-10-19","canconv":true,"why":null,"c0":"2026-11-05","c1":"2029-08-04","stop":["2026-12-21","2027-01-17"]},{"code":"55363","name":"聖暉三","cb":101.7,"cvp":1158.0,"cvpSrc":"統一","cvpAlt":null,"stock":685.0,"prem":9.9952,"lots":21,"put":100.0,"putDate":"2028-08-17","called":false,"days":606,"rate":3.592,"rateN":8,"rateLast":"2026-11-17","canconv":true,"why":null,"c0":"2026-11-18","c1":"2029-08-17","stop":["2026-12-21","2027-01-17"]},{"code":"61876","name":"萬潤六","cb":102.95,"cvp":1136.8,"cvpSrc":"統一","cvpAlt":null,"stock":731.0,"prem":15.65,"lots":3,"put":100.0,"putDate":"2029-07-02","called":false,"days":925,"rate":4.068,"rateN":9,"rateLast":"2026-11-19","canconv":true,"why":null,"c0":"2026-10-03","c1":"2029-07-02","stop":null},{"code":"622010","name":"岳豐十","cb":100.0,"cvp":32.4,"cvpSrc":"統一","cvpAlt":null,"stock":21.0,"prem":9.54,"lots":30,"put":100.0,"putDate":"2029-06-10","called":false,"days":903,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-09-11","c1":"2029-06-10","stop":null},{"code":"62236","name":"旺矽六","cb":107.8,"cvp":6201.8,"cvpSrc":"統一","cvpAlt":null,"stock":4160.0,"prem":21.4349,"lots":122,"put":100.0,"putDate":"2029-06-15","called":false,"days":908,"rate":4.0,"rateN":7,"rateLast":"2026-12-09","canconv":true,"why":null,"c0":"2026-09-16","c1":"2031-06-15","stop":null},{"code":"62746","name":"台燿六","cb":94.4,"cvp":1655.8,"cvpSrc":"統一","cvpAlt":null,"stock":627.0,"prem":10.4972,"lots":139,"put":100.0,"putDate":"2029-10-29","called":false,"days":1044,"rate":4.679,"rateN":10,"rateLast":"2026-11-26","canconv":false,"why":"未到轉換起日 2027/01/30","c0":"2027-01-30","c1":"2031-10-29","stop":null},{"code":"62854","name":"啟碁四","cb":117.7,"cvp":268.0,"cvpSrc":"統一","cvpAlt":null,"stock":255.5,"prem":30.1545,"lots":150,"put":100.0,"putDate":"2029-10-13","called":false,"days":1028,"rate":4.274,"rateN":13,"rateLast":"2026-12-08","canconv":false,"why":"未到轉換起日 2027/01/14","c0":"2027-01-14","c1":"2029-10-13","stop":null},{"code":"62855","name":"啟碁五","cb":128.0,"cvp":242.0,"cvpSrc":"統一","cvpAlt":null,"stock":255.5,"prem":36.3327,"lots":210,"put":100.0,"putDate":"2029-10-23","called":false,"days":1038,"rate":3.918,"rateN":3,"rateLast":"2026-11-05","canconv":false,"why":"未到轉換起日 2027/01/24","c0":"2027-01-24","c1":"2029-10-23","stop":null},{"code":"65096","name":"聚和六","cb":115.0,"cvp":36.6,"cvpSrc":"統一","cvpAlt":null,"stock":42.2,"prem":17.2825,"lots":8,"put":100.0,"putDate":"2027-07-03","called":false,"days":195,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2024-10-04","c1":"2027-07-03","stop":null},{"code":"65101","name":"精測一","cb":130.5,"cvp":2008.1,"cvpSrc":"統一","cvpAlt":null,"stock":2180.0,"prem":40.7488,"lots":17,"put":100.0,"putDate":"2029-01-05","called":false,"days":747,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-04-06","c1":"2029-01-05","stop":null},{"code":"65152","name":"穎崴二","cb":127.45,"cvp":3520.6,"cvpSrc":"統一","cvpAlt":null,"stock":3340.0,"prem":35.43,"lots":9,"put":100.0,"putDate":"2029-02-05","called":false,"days":778,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-05-06","c1":"2029-02-05","stop":null},{"code":"66702","name":"復盛應用二","cb":115.4,"cvp":254.5,"cvpSrc":"統一","cvpAlt":null,"stock":288.0,"prem":24.9853,"lots":19,"put":100.0,"putDate":"2028-12-26","called":false,"days":737,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-03-27","c1":"2028-12-26","stop":null},{"code":"66831","name":"雍智一","cb":100.0,"cvp":1127.1,"cvpSrc":"統一","cvpAlt":null,"stock":763.0,"prem":13.317,"lots":30,"put":100.0,"putDate":"2029-08-10","called":false,"days":964,"rate":4.786,"rateN":2,"rateLast":"2026-11-16","canconv":true,"why":null,"c0":"2026-11-11","c1":"2029-08-10","stop":null},{"code":"68692","name":"雲豹能源二","cb":105.0,"cvp":70.2,"cvpSrc":"統一","cvpAlt":null,"stock":54.7,"prem":11.055,"lots":20,"put":101.51,"putDate":"2029-07-24","called":false,"days":947,"rate":3.5,"rateN":1,"rateLast":"2026-11-05","canconv":true,"why":null,"c0":"2026-10-25","c1":"2029-07-24","stop":null},{"code":"69032","name":"巨漢二","cb":92.45,"cvp":369.8,"cvpSrc":"統一","cvpAlt":null,"stock":220.0,"prem":0.34,"lots":212,"put":101.0025,"putDate":"2028-08-07","called":false,"days":596,"rate":4.21,"rateN":3,"rateLast":"2026-10-02","canconv":true,"why":null,"c0":"2026-11-08","c1":"2029-08-07","stop":null},{"code":"77111","name":"永擎一","cb":93.95,"cvp":550.0,"cvpSrc":"統一","cvpAlt":null,"stock":356.0,"prem":6.415,"lots":10,"put":100.0,"putDate":"2028-12-02","called":false,"days":713,"rate":6.397,"rateN":1,"rateLast":"2026-12-09","canconv":false,"why":"未到轉換起日 2027/03/03","c0":"2027-03-03","c1":"2031-12-02","stop":null},{"code":"80213","name":"尖點三","cb":107.5,"cvp":523.8,"cvpSrc":"統一","cvpAlt":528.0,"stock":231.0,"prem":19.73,"lots":1,"put":100.0,"putDate":"2029-10-20","called":false,"days":1035,"rate":4.0,"rateN":1,"rateLast":"2026-10-29","canconv":false,"why":"未到轉換起日 2027/01/21","c0":"2027-01-21","c1":"2031-10-20","stop":null},{"code":"82711","name":"宇瞻一","cb":106.5,"cvp":161.4,"cvpSrc":"統一","cvpAlt":null,"stock":145.0,"prem":16.0405,"lots":19,"put":100.0,"putDate":"2029-05-05","called":false,"days":867,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2026-08-06","c1":"2029-05-05","stop":null},{"code":"82993","name":"群聯三","cb":105.5,"cvp":2468.8,"cvpSrc":"統一","cvpAlt":null,"stock":1560.0,"prem":16.7397,"lots":89,"put":100.0,"putDate":"2029-02-06","called":false,"days":779,"rate":null,"rateN":0,"rateLast":null,"canconv":false,"why":"停止轉換 11/26~12/21","c0":"2026-05-07","c1":"2031-02-06","stop":["2026-11-26","2026-12-21"]},{"code":"84113","name":"福貞三KY","cb":97.9,"cvp":13.2,"cvpSrc":"統一","cvpAlt":13.3,"stock":9.83,"prem":3.7233,"lots":3,"put":100.7519,"putDate":"2028-08-01","called":false,"days":590,"rate":3.25,"rateN":1,"rateLast":"2026-11-04","canconv":true,"why":null,"c0":"2025-11-02","c1":"2030-08-01","stop":null},{"code":"89365","name":"國統五","cb":101.0,"cvp":51.7,"cvpSrc":"統一","cvpAlt":null,"stock":35.95,"prem":7.64,"lots":21,"put":100.0,"putDate":"2028-08-17","called":false,"days":606,"rate":3.322,"rateN":6,"rateLast":"2026-11-06","canconv":true,"why":null,"c0":"2026-11-18","c1":"2029-08-17","stop":null},{"code":"89966","name":"高力六","cb":109.5,"cvp":1635.0,"cvpSrc":"統一","cvpAlt":null,"stock":1245.0,"prem":23.305,"lots":20,"put":100.7519,"putDate":"2029-10-22","called":false,"days":1037,"rate":4.82,"rateN":15,"rateLast":"2026-12-17","canconv":false,"why":"未到轉換起日 2027/01/23","c0":"2027-01-23","c1":"2031-10-22","stop":null},{"code":"99332","name":"中鼎二","cb":126.35,"cvp":43.6,"cvpSrc":"統一","cvpAlt":null,"stock":55.4,"prem":29.6,"lots":2,"put":100.0,"putDate":"2027-07-23","called":false,"days":215,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2024-10-24","c1":"2029-07-23","stop":null},{"code":"99392","name":"宏全二","cb":102.65,"cvp":153.7,"cvpSrc":"統一","cvpAlt":null,"stock":125.5,"prem":6.7073,"lots":11,"put":100.0,"putDate":"2027-10-29","called":false,"days":313,"rate":null,"rateN":0,"rateLast":null,"canconv":true,"why":null,"c0":"2025-01-30","c1":"2029-10-29","stop":null}],"sum":{"n":66,"hit":12,"split":12,"conv":1,"top":{"name":"聯亞一","net":3214},"est":24}};
+const M=DATA.meta, $=id=>document.getElementById(id);
+const comma=n=>Number(n).toLocaleString('en-US');
+const fx=(v,d=2)=>v==null?'—':Number(v).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sg=(v,d=2)=>{ if(v==null) return '<span class="num mut">—</span>';
+  const t=Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), z=+Math.abs(v).toFixed(d)===0;
+  return `<span class="num ${z?'mut':v>0?'buy':'sell'}">${z?'':v>0?'+':'−'}${t}</span>`; };
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ── 計算:與 CBAS套利_抓取.py 的 calc() 同一套,每 100 面額 ── */
+const DEF={rate:M.dfltRate,cb:M.cost.cb,stock:M.cost.stock,extra:M.cost.extra};
+let saved=store.get('cbarb-params')||{}, P={...DEF,...saved}, OV=store.get('cbarb-rates')||{};
+function calc(r){
+  const cv=r.stock&&r.cvp? r.stock*100/r.cvp : null;
+  const rate=OV[r.code]!=null?OV[r.code]:r.rate!=null?r.rate:P.rate;
+  const k=r.put&&r.days>0? Math.round((r.put-rate*r.days/365)*100+1e-7)/100 : null;
+  let g1=null,g2=null,n1=null,n2=null;
+  if(k!=null){
+    if(r.cb){ g1=r.cb-r.prem-k; n1=(g1-r.cb*P.cb/100)*1000-P.extra; }
+    if(cv&&r.canconv){ g2=cv-r.prem-k; n2=(g2-cv*P.stock/100)*1000-P.extra; }
+  }
+  const net=n1==null?n2:n2==null?n1:Math.max(n1,n2);
+  return {...r,cv,pr:cv&&r.cb?(r.cb/cv-1)*100:null,useRate:rate,src:OV[r.code]!=null?'自訂':r.rate!=null?'成交':'預設',k,g1,g2,n1,n2,net,route:net==null?'':net===n1?'拆解':'轉換'};
+}
+const COLS=[
+  ['code','代號','l'],['name','名稱','l'],['cb','CB價格'],['cvp','轉換價'],['stock','股價'],['cv','轉換價值'],['pr','溢價率'],
+  ['prem','權利金'],['k','履約價(估)'],['g1','拆解價差'],['g2','轉換價差'],['net','每張淨利'],['date','資料日期']];
+const pill=t=>`<span class="pill">${t}</span>`;
+const CELL={
+  code:o=>`<button class="xb num" aria-expanded="${open.has(o.code)}"><i>${open.has(o.code)?'▼':'▶'}</i>${o.code}</button>`,
+  name:o=>esc(o.name)+(o.called?pill("將贖回"):""), cb:o=>`<span class="num">${fx(o.cb)}</span>`,
+  cvp:o=>`<span class="num">${fx(o.cvp)}${o.cvpAlt?'*':''}</span>`, stock:o=>`<span class="num">${fx(o.stock)}</span>`,
+  cv:o=>`<span class="num">${fx(o.cv)}</span>`, pr:o=>`<span class="num">${o.pr==null?'—':fx(o.pr)+'%'}</span>`,
+  prem:o=>`<span class="num">${fx(o.prem)}</span>`, k:o=>`<span class="num">${fx(o.k)}</span>${o.src==='成交'?'':pill(o.src)}`,
+  g1:o=>sg(o.g1), g2:o=>o.canconv?sg(o.g2):`<span class="mut" title="${esc(o.why)}">不可轉</span>`,
+  net:o=>`<b>${sg(o.net,0)}</b>${o.net>0?pill(o.route):''}`, date:()=>`<span class="num mut">${M.date}</span>` };
+let mode='hit', sortKey='net', sortDir=-1; const open=new Set();
+
+function detail(o){
+  const n=(v,d=2)=>`<span class="num">${fx(v,d)}</span>`;
+  const left=(t,g,base,pct,net)=>g==null?'':`<p>每張淨利 = ${n(g)} × 1000 − ${n(base)} × 1000 × ${n(pct,4)}%${P.extra?` − ${n(P.extra,0)}`:''}<br>= <b>${sg(net,0)}</b> 元</p>`;
+  return `<div class="calc">
+  <section><h3>1. 轉換價值與溢價率</h3>
+    <p>轉換價值 = 股價 × 100 ÷ 轉換價<br>= ${n(o.stock)} × 100 ÷ ${n(o.cvp)} = <b>${n(o.cv)}</b></p>
+    <p>溢價率 = CB價格 ÷ 轉換價值 − 1<br>= ${n(o.cb)} ÷ ${n(o.cv)} − 1 = <b>${n(o.pr)}%</b></p>
+    <p>轉換價取自${o.cvpSrc||'—'}${o.cvpAlt?`;另一來源為 ${n(o.cvpAlt)},兩邊不同,請自行確認`:''}。<a href="cb.html#${o.code}">看這檔走勢</a></p></section>
+  <section><h3>2. 履約價(估算)</h3>
+    <p>履約價 = 賣回價 − 100 × 履約利率 × 天數 ÷ 365<br>= ${n(o.put)} − 100 × ${n(o.useRate)}% × ${n(o.days,0)} ÷ 365 = <b>${n(o.k)}</b></p>
+    <p>天數從 ${M.settle}(成交後第 2 個營業日)算到 ${o.putDate||'—'}${o.called?'(<b>已公告強制贖回</b>,只算到贖回日)':''},頭尾都算。</p>
+    <p>${o.src==='成交'?`利率 = 近 ${M.rateDays} 日固定收益端成交均值(${o.rateN} 天有成交,最近 ${o.rateLast})`:o.src==='自訂'?'利率 = 你自訂的數字':`近 ${M.rateDays} 日沒有固定收益端成交,套用預設利率`}</p>
+    <div class="ov"><label>改這檔的利率 <input type="number" step="0.1" min="0" max="20" data-ov="${o.code}" value="${o.useRate}"></label> %
+      ${OV[o.code]!=null?`<button class="btn" data-clr="${o.code}">清除</button>`:''}</div></section>
+  <section><h3>3. 價差與每張淨利</h3>
+    <p>權利金為當日成交均價,共成交 ${n(o.lots,0)} 張${o.lots<10?',<b>量很少,參考性低</b>':''}。</p>
+    <p>拆解價差 = CB價格 − 權利金 − 履約價<br>= ${n(o.cb)} − ${n(o.prem)} − ${n(o.k)} = <b>${sg(o.g1)}</b></p>${left('',o.g1,o.cb,P.cb,o.n1)}
+    ${o.canconv?`<p>轉換價差 = 轉換價值 − 權利金 − 履約價<br>= ${n(o.cv)} − ${n(o.prem)} − ${n(o.k)} = <b>${sg(o.g2)}</b></p>${left('',o.g2,o.cv,P.stock,o.n2)}`
+      :`<p>轉換價差不計算:${esc(o.why)}</p>`}
+    <p>可轉換期間 ${o.c0||'—'} ~ ${o.c1||'—'}${o.stop?`;停止轉換 ${o.stop[0]} ~ ${o.stop[1]}`:''}</p></section></div>`;
+}
+function render(){
+  const all=DATA.rows.map(calc), hit=all.filter(o=>o.net>0), best=[...hit].sort((a,b)=>b.net-a.net)[0];
+  $('heads').innerHTML=`
+    <div class="head"><div class="lab">扣成本後有價差</div><div class="big num accent">${hit.length}</div><div class="sub">共 ${all.length} 檔當日有權利金成交</div></div>
+    <div class="head"><div class="lab">拆解 / 轉換</div><div class="big num">${all.filter(o=>o.n1>0).length} <span class="mut">/</span> ${all.filter(o=>o.n2>0).length}</div><div class="sub">同一檔可能兩種都有</div></div>
+    <div class="head"><div class="lab">每張淨利最高</div><div class="big">${best?esc(best.name):'—'}</div><div class="sub">${best?`<b class="num">${comma(Math.round(best.net))}</b> 元 · ${best.route}`:''}</div></div>
+    <div class="head"><div class="lab">用預設利率的檔數</div><div class="big num">${all.filter(o=>o.src==='預設').length}</div><div class="sub">近 ${M.rateDays} 日無固定收益端成交</div></div>`;
+  const q=$('q').value.trim().toLowerCase();
+  let rows=all.filter(o=>mode==='all'||(mode==='hit'?o.net>0:mode==='split'?o.n1>0:o.n2>0));
+  const base=rows.length; if(q) rows=rows.filter(o=>o.code.includes(q)||o.name.toLowerCase().includes(q));
+  rows.sort((a,b)=>{ if(sortKey==='date') return a.code.localeCompare(b.code); const x=a[sortKey],y=b[sortKey];
+    if(x==null||y==null) return (x==null)-(y==null);
+    return sortDir*(typeof x==='string'?x.localeCompare(y,'zh-Hant'):x-y); });
+  $('thead').innerHTML='<tr>'+COLS.map(([k,t,c])=>`<th class="${c||''}" data-k="${k}">${t}${k===sortKey?`<span class="ar">${sortDir<0?'▼':'▲'}</span>`:''}</th>`).join('')+'</tr>';
+  $('tbody').innerHTML=rows.map(o=>`<tr class="go" data-c="${o.code}">`+COLS.map(([k,,c])=>`<td class="${k==='code'?'code ':''}${c||''}">${CELL[k](o)}</td>`).join('')+'</tr>'
+    +(open.has(o.code)?`<tr class="dt"><td colspan="${COLS.length}">${detail(o)}</td></tr>`:'')).join('')
+    ||`<tr><td class="empty" colspan="${COLS.length}">${q?'查無符合的可轉債':'目前參數下沒有符合的可轉債'}</td></tr>`;
+  $('cnt').textContent=rows.length+' 檔'+(q?` / 共 ${base}`:'');
+}
+$('thead').onclick=e=>{const th=e.target.closest('th'); if(!th)return; const k=th.dataset.k;
+  if(k===sortKey) sortDir=-sortDir; else {sortKey=k; sortDir=k==='code'||k==='name'?1:-1;} render();};
+$('tbody').onclick=e=>{
+  const c=e.target.closest('[data-clr]'); if(c){ delete OV[c.dataset.clr]; store.set('cbarb-rates',OV); render(); return; }
+  const tr=e.target.closest('tr.go'); if(!tr)return; const k=tr.dataset.c, kb=e.target.closest('.xb');
+  open.has(k)?open.delete(k):open.add(k); render(); if(kb) document.querySelector(`tr.go[data-c="${k}"] .xb`).focus(); };
+$('tbody').onchange=e=>{const i=e.target.closest('[data-ov]'); if(!i)return; const v=parseFloat(i.value);
+  if(v>=0&&v<=20) OV[i.dataset.ov]=v; else delete OV[i.dataset.ov]; store.set('cbarb-rates',OV); render();};
+$('seg').onclick=e=>{const b=e.target.closest('button'); if(!b)return; mode=b.dataset.m;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b)); render();};
+$('q').oninput=render;
+const PI={pRate:'rate',pCb:'cb',pStock:'stock',pExtra:'extra'};
+const fill=()=>Object.entries(PI).forEach(([i,k])=>$(i).value=P[k]);
+$('params').oninput=e=>{const k=PI[e.target.id]; if(!k)return; const v=parseFloat(e.target.value);
+  if(v>=0){saved[k]=v;} else delete saved[k]; P={...DEF,...saved}; store.set('cbarb-params',saved); render();};
+$('reset').onclick=()=>{saved={};P={...DEF};OV={};store.set('cbarb-params',saved);store.set('cbarb-rates',OV);fill();render();};
+
+$('du').innerHTML=`資料日 <b>${M.date}</b>(CB價格、股價、權利金都取同一天)　轉換條件更新 <b>${M.pscTime||'—'}</b>　本頁產生 ${M.updated}`;
+if(!M.psc){ $('warn').hidden=false; $('warn').textContent='這次抓不到統一證券的資料:轉換價改用櫃買看板,而且無法確認是否停止轉換,所以不計算轉換價差。'; }
+else if(M.pscOld){ $('warn').hidden=false; $('warn').textContent=`這次連不上統一證券,轉換價、賣回條件與停止轉換期間沿用 ${M.pscTime} 的資料。`; }
+$('foot').innerHTML=`<b>計算方式</b>(每 100 面額):轉換價值 = 股價 × 100 ÷ 轉換價;溢價率 = CB價格 ÷ 轉換價值 − 1;拆解價差 = CB價格 − 權利金 − 履約價;轉換價差 = 轉換價值 − 權利金 − 履約價,只在可轉換期間計算。每張 = 價差 × 1000,再扣成本。<b>每張淨利</b>列兩種做法中較高的一種。<br>
+<b>預設成本</b>:賣 CB 手續費 ${M.cost.cb}%;賣股票手續費 0.1425% 加證交稅 0.3%,共 ${M.cost.stock}%。提前履約罰金、零股、資金成本沒有計入,可填在「其他成本」。參數只存在你的瀏覽器。<br>
+<b>限制</b>:權利金是全市場當日成交均價,CB 用收盤價,兩者不是同一時間成交;不同券商的履約條件也不同。轉換需要幾天才拿到股票,期間股價會變動。轉換價有 * 表示兩個來源不一致。<br>
+<b>資料來源</b>:櫃買中心(CBAS 日報、可轉債行情、轉換公司債資訊看板、發行資料)、統一證券 CBAS 資訊網(轉換價、賣回條件、停止轉換期間、履約價公式)。僅供參考,不是投資建議。`;
+try{const t=localStorage.getItem('cb-theme'); if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+$('theme').onclick=()=>{const r=document.documentElement,cur=r.getAttribute('data-theme'),dark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches,nx=dark?'light':'dark';
+  r.setAttribute('data-theme',nx); try{localStorage.setItem('cb-theme',nx);}catch(e){}};
+fill(); render();
+</script>
+</html>
