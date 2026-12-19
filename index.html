@@ -10,43 +10,33 @@
 <style>
   :root{
     --bg:#faf8f3; --surface:#ffffff; --stripe:#f5f1e8;
-    --ink:#1b1a16; --ink-soft:#69645a; --line:#e6e0d2; --line-soft:#efe9dd;
-    --bull:#c0392b; --bear:#0f8a4c; --accent:#2a5da0; --accent-bg:rgba(42,93,160,.10); color-scheme:light;
+    --ink:#1b1a16; --ink-soft:#69645a; --line:#e6e0d2;
+    --accent:#2a5da0; color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#131209; --surface:#1b1910; --stripe:#211e14;
-    --ink:#f0ede3; --ink-soft:#a69e8c; --line:#302b20; --line-soft:#28241a;
-    --bull:#ff6a5f; --bear:#3cc879; --accent:#78ade6; --accent-bg:rgba(120,173,230,.14); color-scheme:dark;
+    --ink:#f0ede3; --ink-soft:#a69e8c; --line:#302b20;
+    --accent:#78ade6; color-scheme:dark;
   }}
   :root[data-theme="dark"]{
     --bg:#131209; --surface:#1b1910; --stripe:#211e14;
-    --ink:#f0ede3; --ink-soft:#a69e8c; --line:#302b20; --line-soft:#28241a;
-    --bull:#ff6a5f; --bear:#3cc879; --accent:#78ade6; --accent-bg:rgba(120,173,230,.14); color-scheme:dark;
+    --ink:#f0ede3; --ink-soft:#a69e8c; --line:#302b20;
+    --accent:#78ade6; color-scheme:dark;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;
     font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
-  .num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
   .wrap{max-width:720px;margin:0 auto;padding:30px 16px 56px}
   .hd{display:flex;align-items:center;margin-bottom:20px}
   h1{margin:0;font-size:26px;font-weight:900}
   #theme{margin-left:auto;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-  details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
-  summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px}
-  summary::-webkit-details-marker{display:none}
-  summary:hover{background:var(--stripe)}
-  summary .ic{font-size:24px}
-  summary h2{margin:0;font-size:19px;font-weight:800}
-  summary .ds{font-size:13px;color:var(--ink-soft)}
-  summary .ar{margin-left:auto;color:var(--ink-soft);font-size:13px;transition:transform .15s}
-  details:not([open]) .ar{transform:rotate(-90deg)}
-  .kids a{display:flex;align-items:baseline;gap:10px;padding:12px 18px 12px 24px;border-top:1px solid var(--line-soft);
-    color:inherit;text-decoration:none;font-size:14.5px}
-  .kids a:hover{background:var(--accent-bg)}
-  .kids .t{font-weight:700;white-space:nowrap}
-  .kids .v{margin-left:auto;font-size:13px;color:var(--ink-soft);text-align:right}
-  .kids .v b{color:var(--ink);font-weight:700}
-  .kids .v .bull{color:var(--bull)} .kids .v .bear{color:var(--bear)}
+  .card{display:flex;align-items:center;gap:14px;padding:18px 20px;margin-bottom:14px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none}
+  .card:hover{background:var(--stripe);border-color:var(--accent)}
+  .card .ic{font-size:26px}
+  .card h2{margin:0;font-size:19px;font-weight:800}
+  .card .ds{font-size:13px;color:var(--ink-soft)}
+  .card .ar{margin-left:auto;color:var(--ink-soft);font-size:13px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .foot{font-size:12px;color:var(--ink-soft);margin-top:18px}
 </style>
@@ -56,31 +46,15 @@
   <div class="foot" id="foot"></div>
 </div>
 <script>
-const D={"updated":"2026-12-19 18:58","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202701","sell":1899,"sqz":6543,"tsmc":0.666,"gate":"active","sqz_top":[{"name":"威剛","id":"3260","prem":-4.42,"chg":1041},{"name":"文曄","id":"3036","prem":-0.92,"chg":589},{"name":"國喬","id":"1312","prem":-0.46,"chg":1115},{"name":"台虹","id":"8039","prem":-1.47,"chg":179},{"name":"神達","id":"3706","prem":-0.31,"chg":745}],"sell_top":[{"name":"台積電","id":"2330","prem":0.67},{"name":"元大台灣50","id":"0050","prem":0.64},{"name":"聯發科","id":"2454","prem":0.41},{"name":"穩懋","id":"3105","prem":1.62},{"name":"欣興","id":"3037","prem":1.77}]},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":38.01,"signal":"not_rise","next":{"date":"2026-12-23","kind":"週三選","weekday":"三"}},"oi":{"spot":38437,"expiry":"2026-12-23","type":"週三選","support":36000,"resistance":42900,"maxpain":36100},"inst":{"level":"強力偏多","pct":98,"z":2.54,"date":"2026-12-18"},"night":{"dir":null,"call_net":null,"put_net":null,"tot":null,"is_sp":null,"ov":1546,"date":null},"cb":{"date":"2026-12-17","count":66,"notional":"6.39億","top":"華邦電四"}};
-const b=D.board||{},p=D.pcr||{},o=D.oi||{},i=D.inst||{},n=D.night||{},c=D.cb||{};
-const num=v=>v==null?'—':`<b class="num">${Number(v).toLocaleString('en-US')}</b>`;
-const dir=s=>!s?'—':`<b class="${s.includes('多')?'bull':s.includes('空')?'bear':''}">${s}</b>`;
-// 要新增一區,在這裡加一組即可:[圖示,標題,說明,[[網址,名稱,右側摘要],...]]
+const D={"updated":"2026-12-19 19:02","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202701","sell":1899,"sqz":6543,"tsmc":0.666,"gate":"active","sqz_top":[{"name":"威剛","id":"3260","prem":-4.42,"chg":1041},{"name":"文曄","id":"3036","prem":-0.92,"chg":589},{"name":"國喬","id":"1312","prem":-0.46,"chg":1115},{"name":"台虹","id":"8039","prem":-1.47,"chg":179},{"name":"神達","id":"3706","prem":-0.31,"chg":745}],"sell_top":[{"name":"台積電","id":"2330","prem":0.67},{"name":"元大台灣50","id":"0050","prem":0.64},{"name":"聯發科","id":"2454","prem":0.41},{"name":"穩懋","id":"3105","prem":1.62},{"name":"欣興","id":"3037","prem":1.77}]},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":38.01,"signal":"not_rise","next":{"date":"2026-12-23","kind":"週三選","weekday":"三"}},"oi":{"spot":38437,"expiry":"2026-12-23","type":"週三選","support":36000,"resistance":42900,"maxpain":36100},"inst":{"level":"強力偏多","pct":98,"z":2.54,"date":"2026-12-18"},"night":{"dir":null,"call_net":null,"put_net":null,"tot":null,"is_sp":null,"ov":1546,"date":null},"cb":{"date":"2026-12-17","count":66,"notional":"6.39億","top":"華邦電四"}};
+const c=D.cb||{};
+// 要新增一區,在這裡加一列即可:[網址,圖示,標題,說明]
 const GROUPS=[
-  ['🧭','期權都齊全','台指期權與個股股期的盤後籌碼',[
-    ['options.html','🧭 期權總覽','所有期權頁的重點'],
-    ['board.html','📊 溢價看板',`賣壓 ${num(b.sell)}　軋空 ${num(b.sqz)}`],
-    ['pcr.html','🎯 PCR訊號',`PCR ${num(p.latest_pcr)}　<b class="${p.signal==='not_fall'?'bull':'bear'}">${p.signal==='not_fall'?'偏不跌':'偏不漲'}</b>`],
-    ['oi.html','🧱 未平倉分布',`支撐 ${num(o.support)}　壓力 ${num(o.resistance)}`],
-    ['inst.html','🏦 法人OP',`外資+投信 ${dir(i.level)}`],
-    ['night.html','🌙 夜盤',`外資夜盤 ${dir(n.dir)}`],
-  ]],
-  ['🔁','可轉債','CBAS 選擇權成交、張數與已轉換%',[
-    ['cb.html','📋 成交總表',c.count==null?'—':`${num(c.count)} 檔　名目本金 <b class="num">${c.notional}</b>`],
-    ['cb.html#one','📈 個別CB走勢',c.top?`最活躍 <b>${c.top}</b>`:'—'],
-  ]],
+  ['options.html','🧭','期權都齊全','台指期權與個股股期的盤後籌碼'],
+  ['cb.html','🔁','可轉債','CBAS 選擇權成交、張數與已轉換%'],
 ];
-let shut=[]; try{shut=JSON.parse(localStorage.getItem('portal-shut')||'[]');}catch(e){}
-document.getElementById('groups').innerHTML=GROUPS.map(([ic,t,ds,kids])=>
-  `<details data-t="${t}" ${shut.includes(t)?'':'open'}><summary><span class="ic">${ic}</span><div><h2>${t}</h2><div class="ds">${ds}</div></div><span class="ar">▼</span></summary>
-  <nav class="kids" aria-label="${t}">${kids.map(([u,k,v])=>`<a href="${u}"><span class="t">${k}</span><span class="v">${v}</span></a>`).join('')}</nav></details>`).join('');
-document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{
-  try{localStorage.setItem('portal-shut',JSON.stringify([...document.querySelectorAll('details:not([open])')].map(x=>x.dataset.t)));}catch(e){}}));
+document.getElementById('groups').innerHTML=GROUPS.map(([u,ic,t,ds])=>
+  `<a class="card" href="${u}"><span class="ic">${ic}</span><div><h2>${t}</h2><div class="ds">${ds}</div></div><span class="ar" aria-hidden="true">▶</span></a>`).join('');
 document.getElementById('foot').textContent=`更新於 ${D.updated}`+(c.date?`　·　可轉債資料日 ${c.date}`:'');
 const root=document.documentElement;
 try{const t=localStorage.getItem('hub-theme'); if(t)root.setAttribute('data-theme',t);}catch(e){}
