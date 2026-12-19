@@ -97,6 +97,7 @@
   <a href="oi.html">🧱 未平倉分布</a>
   <a href="inst.html">🏦 法人OP</a>
   <a href="night.html" class="active">🌙 夜盤</a>
+  <a href="cb.html">🔁 可轉債</a>
   <button class="navtheme" id="theme" title="深淺色">◐</button>
 </nav>
 
@@ -124,7 +125,7 @@
 </div>
 
 <script>
-const DATA = {"meta":{"data_date":"2026-12-18","prev_date":"2026-12-17","updated":"2026-12-19 02:47","eq_spot":38570,"eq_exp":"202612W4","tx_contract":"202701","tx_night_close":40075.0,"tx_overnight_chg":1546,"tx_overnight_pct":4.01,"tx_night_date":"2026-12-18","night_date":null,"night_fresh":false,"night_seen":"2026-12-18"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":31145,"s":15042,"net":16103,"ba":1480669,"sa":365585,"amt":1115084,"db":-3846,"ds":-4772,"dnet":926,"dba":-538042,"dsa":-182799,"damt":-355243,"tb":132810,"tba":1429031,"ts":124991,"tsa":818456},"put":{"b":11259,"s":13252,"net":-1993,"ba":367704,"sa":444331,"amt":-76627,"db":-2131,"ds":-1527,"dnet":-604,"dba":20693,"dsa":10898,"damt":9795,"tb":150574,"tba":1027889,"ts":152423,"tsa":1030259},"dir_net":18096,"dir":"偏多","dir_chg":1530,"eq_trade":{"bc":39650,"sc":40100,"bp":36850,"sp":36850},"eq_stock":{"bc":38000,"sc":38850,"bp":38650,"sp":38700}},"night_opt":null};
+const DATA = {"meta":{"data_date":"2026-12-18","prev_date":"2026-12-17","updated":"2026-12-19 15:10","eq_spot":38570,"eq_exp":"202612W4","tx_contract":"202701","tx_night_close":40075.0,"tx_overnight_chg":1546,"tx_overnight_pct":4.01,"tx_night_date":"2026-12-18","night_date":null,"night_fresh":false,"night_seen":"2026-12-18"},"fi":{"key":"foreign","name":"外資","note":"","call":{"b":31145,"s":15042,"net":16103,"ba":1480669,"sa":365585,"amt":1115084,"db":-3846,"ds":-4772,"dnet":926,"dba":-538042,"dsa":-182799,"damt":-355243,"tb":132810,"tba":1429031,"ts":124991,"tsa":818456},"put":{"b":11259,"s":13252,"net":-1993,"ba":367704,"sa":444331,"amt":-76627,"db":-2131,"ds":-1527,"dnet":-604,"dba":20693,"dsa":10898,"damt":9795,"tb":150574,"tba":1027889,"ts":152423,"tsa":1030259},"dir_net":18096,"dir":"偏多","dir_chg":1530,"eq_trade":{"bc":39650,"sc":40100,"bp":36850,"sp":36850},"eq_stock":{"bc":38000,"sc":38850,"bp":38650,"sp":38700}},"night_opt":null};
 const M = DATA.meta;
 const FI = DATA.fi;              // 日盤未平倉基準(外資)
 const NO = DATA.night_opt;       // 昨晚夜盤外資 Call/Put {bq,ba,sq,sa,nq,na} (a=千元)

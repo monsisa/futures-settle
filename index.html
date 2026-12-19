@@ -45,7 +45,7 @@
   .tool:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 28px rgba(30,26,18,.10)}
   .tool .topline{display:flex;align-items:center;gap:12px}
   .tool .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
-  .t1 .ic{background:var(--down-bg)} .t2 .ic{background:var(--accent-bg)} .t3 .ic{background:var(--up-bg)} .t4 .ic{background:var(--amber-bg)} .t5 .ic{background:var(--accent-bg)}
+  .t1 .ic{background:var(--down-bg)} .t2 .ic{background:var(--accent-bg)} .t3 .ic{background:var(--up-bg)} .t4 .ic{background:var(--amber-bg)} .t5 .ic{background:var(--accent-bg)} .t6 .ic{background:var(--down-bg)}
   .tool h2{margin:0;font-size:19px;font-weight:800}
   .tool .desc{font-size:13px;color:var(--ink-soft);margin:3px 0 0}
   .go{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
@@ -59,6 +59,7 @@
   .chip.down{background:var(--down-bg);border-color:transparent} .chip.down b{color:var(--down)}
   .chip.amber{background:var(--amber-bg);border-color:transparent} .chip.amber b{color:var(--amber)}
   .chip.rest{background:var(--rest-bg);border-color:transparent}
+  .chip.accent{background:var(--accent-bg);border-color:transparent} .chip.accent b{color:var(--accent)}
 
   .feat{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px 14px}
   .feat span{font-size:12px;color:var(--ink-faint)}
@@ -117,6 +118,7 @@
   <a href="oi.html">🧱 未平倉分布</a>
   <a href="inst.html">🏦 法人OP</a>
   <a href="night.html">🌙 夜盤</a>
+  <a href="cb.html">🔁 可轉債</a>
   <button class="navtheme" id="theme" title="深淺色">◐</button>
 </nav>
 <div class="wrap">
@@ -157,7 +159,7 @@
 <button class="tipreopen" id="tipreopen" hidden>💡 進場提醒</button>
 
 <script>
-const D = {"updated":"2026-12-19 02:47","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202701","sell":1899,"sqz":6543,"tsmc":0.666,"gate":"active","sqz_top":[{"name":"威剛","id":"3260","prem":-4.42,"chg":1041},{"name":"文曄","id":"3036","prem":-0.92,"chg":589},{"name":"國喬","id":"1312","prem":-0.46,"chg":1115},{"name":"台虹","id":"8039","prem":-1.47,"chg":179},{"name":"神達","id":"3706","prem":-0.31,"chg":745}],"sell_top":[{"name":"台積電","id":"2330","prem":0.67},{"name":"元大台灣50","id":"0050","prem":0.64},{"name":"聯發科","id":"2454","prem":0.41},{"name":"穩懋","id":"3105","prem":1.62},{"name":"欣興","id":"3037","prem":1.77}]},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":38.01,"signal":"not_rise","next":{"date":"2026-12-23","kind":"週三選","weekday":"三"}},"oi":{"spot":38437,"expiry":"2026-12-23","type":"週三選","support":36000,"resistance":42900,"maxpain":36100},"inst":{"level":"強力偏多","pct":98,"z":2.54,"date":"2026-12-18"},"night":{"dir":null,"call_net":null,"put_net":null,"tot":null,"is_sp":null,"ov":1546,"date":null}};
+const D = {"updated":"2026-12-19 15:10","board":{"url":"https://claude.ai/artifact/29mcUiXKfwaV69KKLeJwpA","near_month":"202701","sell":1899,"sqz":6543,"tsmc":0.666,"gate":"active","sqz_top":[{"name":"威剛","id":"3260","prem":-4.42,"chg":1041},{"name":"文曄","id":"3036","prem":-0.92,"chg":589},{"name":"國喬","id":"1312","prem":-0.46,"chg":1115},{"name":"台虹","id":"8039","prem":-1.47,"chg":179},{"name":"神達","id":"3706","prem":-0.31,"chg":745}],"sell_top":[{"name":"台積電","id":"2330","prem":0.67},{"name":"元大台灣50","id":"0050","prem":0.64},{"name":"聯發科","id":"2454","prem":0.41},{"name":"穩懋","id":"3105","prem":1.62},{"name":"欣興","id":"3037","prem":1.77}]},"pcr":{"url":"https://claude.ai/artifact/5KVSRLoK1Jwem5JNnimtZA","latest_pcr":38.01,"signal":"not_rise","next":{"date":"2026-12-23","kind":"週三選","weekday":"三"}},"oi":{"spot":38437,"expiry":"2026-12-23","type":"週三選","support":36000,"resistance":42900,"maxpain":36100},"inst":{"level":"強力偏多","pct":98,"z":2.54,"date":"2026-12-18"},"night":{"dir":null,"call_net":null,"put_net":null,"tot":null,"is_sp":null,"ov":1546,"date":null},"cb":{"date":"2026-12-17","count":66,"notional":"6.39億","top":"華邦電四"}};
 
 function chips(list){ return list.map(c=>`<span class="chip ${c.cls||''}">${c.k}<b class="num">${c.v}</b>${c.u||''}</span>`).join(''); }
 
@@ -171,6 +173,7 @@ const instCls = (i.level||'').includes('多')?'down':((i.level||'').includes('�
 const n=D.night||{};
 const nStCls  = n.dir==='偏多'?'down':(n.dir==='偏空'?'up':'rest');           // 偏多=紅(down)、偏空=綠(up)
 const nOvCls  = n.ov>0?'down':(n.ov<0?'up':'rest');                          // 漲=紅(down)、跌=綠(up)
+const cb=D.cb||{};
 
 document.getElementById('cards').innerHTML = `
   <a class="tool t1" href="board.html">
@@ -254,6 +257,23 @@ document.getElementById('cards').innerHTML = `
       ])}
     </div>
     <div class="feat"><span>外資Call/Put買賣超金額</span><span>約當點位</span><span>Sell Put 判讀</span></div>
+  </a>
+
+  <a class="tool t6" href="cb.html">
+    <div class="topline">
+      <div class="ic">🔁</div>
+      <div><h2>可轉債 CBAS 成交</h2><div class="desc">可轉債資產交換選擇權端／固定收益端 · 以小搏大的個股槓桿熱度 · 每交易日更新</div></div>
+      <span class="go">開啟 →</span>
+    </div>
+    <div class="snap">
+      ${chips([
+        {k:'資料日',v:(cb.date||'—')},
+        {k:'成交檔數',v:(cb.count==null?'—':cb.count+'檔'),cls:'accent'},
+        {k:'當日名目本金',v:(cb.notional||'—')},
+        {k:'最活躍',v:(cb.top||'—')},
+      ])}
+    </div>
+    <div class="feat"><span>選擇權端權利金</span><span>1/5/20日熱度</span><span>固定收益端利率</span></div>
   </a>`;
 
 document.getElementById('foot').innerHTML =
