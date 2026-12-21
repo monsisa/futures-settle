@@ -99,7 +99,7 @@
   <div class="foot" id="foot"></div>
 </div>
 <script>
-const D={"updated":"2026-12-21 17:04","cb":{"date":"2026-12-17","count":66,"notional":"6.39億","top":"華邦電四","top_lots":"華邦電四","ndays":244,"ncodes":493,"inst":{"date":"2026-12-18","f":832,"t":-75,"d":-1654,"buy":{"name":"華邦電五","net":556},"sell":{"name":"泓德能源二","net":-456}}},"arb":{"n":66,"hit":7,"split":7,"conv":1,"top":{"name":"宇瞻一","net":1926},"est":24,"date":"2026-12-17"},"info":{"n":380,"auc":193,"book":187,"none":0,"amt":445882992100.0,"new":["燿華三","2026-12-16"],"due":["兆利二","2027-01-08"],"date":"2026-12-18"}};
+const D={"updated":"2026-12-21 22:07","cb":{"date":"2026-12-18","count":65,"notional":"2.74億","top":"華邦電五","top_lots":"華邦電五","ndays":245,"ncodes":494,"inst":{"date":"2026-12-21","f":99,"t":-79,"d":-367,"buy":{"name":"華邦電四","net":847},"sell":{"name":"啟碁四","net":-791}}},"arb":{"n":65,"hit":12,"split":12,"conv":2,"top":{"name":"宜特六","net":6053},"est":26,"date":"2026-12-18"},"info":{"n":381,"auc":193,"book":188,"none":0,"amt":447082992100.0,"new":["大綜一","2026-12-21"],"due":["兆利二","2027-01-08"],"date":"2026-12-21"}};
 const c=D.cb||{}, i=c.inst||{};
 const chips=l=>l.map(x=>`<span class="chip ${x.cls||''}">${x.k}<b class="num">${x.v}</b></span>`).join('');
 const sg=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('en-US');
