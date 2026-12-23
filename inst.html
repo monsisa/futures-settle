@@ -108,8 +108,13 @@
   .trend .cell{font-family:"JetBrains Mono",monospace;font-weight:700;border-radius:6px;padding:4px 6px;display:inline-block;min-width:50px}
   .trend .pos{background:var(--up-bg);color:var(--up)} .trend .neg{background:var(--down-bg);color:var(--down)} .trend .zero{color:var(--ink-faint)}
   .trendwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .trendchart{flex:1 1 300px;min-width:260px}
-  .trendtable{flex:1 1 320px;min-width:280px;overflow-x:auto}
+  .trendchart{flex:1 1 260px;min-width:240px}
+  .trendtable{flex:2 1 520px;min-width:280px;overflow-x:auto}
+  .trendchart svg{max-width:440px;margin:0 auto}
+  .tcap{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .trend td.l small{display:block;font-size:11px;font-weight:500;color:var(--ink-faint)}
+  .trend .itmtag{display:block;font-size:10px;font-weight:700;color:var(--ink-soft);margin-top:2px}
+  .trend tr.tot td{border-top:2px solid var(--line)} .trend tr.ref td{opacity:.75}
   .tlegend{display:flex;gap:14px;font-size:11.5px;color:var(--ink-soft);margin-top:4px;flex-wrap:wrap}
   .tlegend span{display:flex;align-items:center;gap:5px}
   .tlegend i{width:16px;height:0;border-top-width:3px;border-top-style:solid;border-radius:2px;display:inline-block}
@@ -141,7 +146,7 @@
   <div class="hero" id="hero"></div>
 
   <h2 class="sec">近5日方向趨勢</h2>
-  <p class="hint">方向淨口數(<span class="bull">偏多正</span> / <span class="bear">偏空負</span>)。看外資、投信是持續偏多還是偏空堆疊。</p>
+  <p class="hint">看外資<b>當天增減的金額</b>(增減口數 × 當天成交均價),<span class="bull">紅 = 偏多</span>、<span class="bear">綠 = 偏空</span>。部位減少時,方向相反。<br>加權方向 = BC − BP + 0.5 × (SP − SC);賣方是<b>價內</b>時,0.5 改成 1.5。價內外用成交均價估算,不是逐筆資料。週三、週五有合約到期,部位減少有一部分是到期,不是主動平倉。</p>
   <div class="trend" id="trend"></div>
 
   <h2 class="sec">各法人未平倉</h2>
@@ -154,7 +159,7 @@
 <div id="tt" class="ttpop" hidden></div>
 
 <script>
-const DATA = {"meta":{"data_date":"2026-12-23","prev_date":"2026-12-22","updated":"2026-12-23 17:10","level":"偏多","za":0.68,"zrel":1.83,"z":1.83,"scale":6173,"pct":92,"bw":4168,"win_n":120,"sum_dir":-9731,"sum_lab":"偏空","eq_spot":37180,"eq_exp":"202612F4"},"insts":[{"key":"foreign","name":"外資","note":"","call":{"b":29786,"s":16293,"net":13493,"ba":686983,"sa":263482,"amt":423501,"db":-10506,"ds":-9666,"dnet":-840,"dba":-819811,"dsa":-188640,"damt":-631171,"tb":142997,"tba":1082344,"ts":137096,"tsa":721390},"put":{"b":11759,"s":12021,"net":-262,"ba":698411,"sa":720380,"amt":-21969,"db":-13084,"ds":-15674,"dnet":2590,"dba":48819,"dsa":115702,"damt":-66883,"tb":133445,"tba":1189403,"ts":131867,"tsa":1128057},"dir_net":13755,"dir":"偏多","dir_chg":-3430,"eq_trade":{"bc":38400,"sc":38650,"bp":35750,"sp":35700},"eq_stock":{"bc":37400,"sc":37700,"bp":38150,"sp":38150}},{"key":"trust","name":"投信","note":"","call":{"b":55,"s":23527,"net":-23472,"ba":4813,"sa":810150,"amt":-805337,"db":-80,"ds":-1758,"dnet":1678,"dba":-2865,"dsa":-1022331,"damt":1019466,"tb":0,"tba":0,"ts":15322,"tsa":671700},"put":{"b":14,"s":0,"net":14,"ba":729,"sa":0,"amt":729,"db":-240,"ds":0,"dnet":-240,"dba":207,"dsa":0,"damt":207,"tb":0,"tba":0,"ts":0,"tsa":0},"dir_net":-23486,"dir":"偏空","dir_chg":1918,"eq_trade":{"bc":null,"sc":36700,"bp":null,"sp":null},"eq_stock":{"bc":35550,"sc":37000,"bp":38000,"sp":null}},{"key":"dealer","name":"自營商","note":"多為選擇權造市商避險部位,方向訊號參考性低","call":{"b":21620,"s":16733,"net":4887,"ba":588395,"sa":258501,"amt":329894,"db":-9364,"ds":-10178,"dnet":814,"dba":-575670,"dsa":-211421,"damt":-364249,"tb":80099,"tba":674642,"ts":105219,"tsa":576623},"put":{"b":9841,"s":10485,"net":-644,"ba":855511,"sa":644850,"amt":210661,"db":-5718,"ds":-8862,"dnet":3144,"dba":208963,"dsa":74675,"damt":134288,"tb":57695,"tba":587435,"ts":59228,"tsa":495065},"dir_net":5531,"dir":"偏多","dir_chg":-2330,"eq_trade":{"bc":38300,"sc":38600,"bp":35950,"sp":35700},"eq_stock":{"bc":37250,"sc":37750,"bp":38800,"sp":38200}}],"trend":{"dates":["12/17","12/18","12/21","12/22","12/23"],"foreign":[16566,18096,17881,17185,13755],"trust":[-25780,-25124,-26324,-25404,-23486],"dealer":[13533,7986,11698,7861,5531],"sum":[-9214,-7028,-8443,-8219,-9731],"bw":[6174,6370,5636,3556,4168]}};
+const DATA = {"meta":{"data_date":"2026-12-23","prev_date":"2026-12-22","updated":"2026-12-23 19:21","level":"偏多","za":0.68,"zrel":1.83,"z":1.83,"scale":6173,"pct":92,"bw":4168,"win_n":120,"sum_dir":-9731,"sum_lab":"偏空","eq_spot":37180,"eq_exp":"202612F4"},"insts":[{"key":"foreign","name":"外資","note":"","call":{"b":29786,"s":16293,"net":13493,"ba":686983,"sa":263482,"amt":423501,"db":-10506,"ds":-9666,"dnet":-840,"dba":-819811,"dsa":-188640,"damt":-631171,"tb":142997,"tba":1082344,"ts":137096,"tsa":721390},"put":{"b":11759,"s":12021,"net":-262,"ba":698411,"sa":720380,"amt":-21969,"db":-13084,"ds":-15674,"dnet":2590,"dba":48819,"dsa":115702,"damt":-66883,"tb":133445,"tba":1189403,"ts":131867,"tsa":1128057},"dir_net":13755,"dir":"偏多","dir_chg":-3430,"eq_trade":{"bc":38400,"sc":38650,"bp":35750,"sp":35700},"eq_stock":{"bc":37400,"sc":37700,"bp":38150,"sp":38150}},{"key":"trust","name":"投信","note":"","call":{"b":55,"s":23527,"net":-23472,"ba":4813,"sa":810150,"amt":-805337,"db":-80,"ds":-1758,"dnet":1678,"dba":-2865,"dsa":-1022331,"damt":1019466,"tb":0,"tba":0,"ts":15322,"tsa":671700},"put":{"b":14,"s":0,"net":14,"ba":729,"sa":0,"amt":729,"db":-240,"ds":0,"dnet":-240,"dba":207,"dsa":0,"damt":207,"tb":0,"tba":0,"ts":0,"tsa":0},"dir_net":-23486,"dir":"偏空","dir_chg":1918,"eq_trade":{"bc":null,"sc":36700,"bp":null,"sp":null},"eq_stock":{"bc":35550,"sc":37000,"bp":38000,"sp":null}},{"key":"dealer","name":"自營商","note":"多為選擇權造市商避險部位,方向訊號參考性低","call":{"b":21620,"s":16733,"net":4887,"ba":588395,"sa":258501,"amt":329894,"db":-9364,"ds":-10178,"dnet":814,"dba":-575670,"dsa":-211421,"damt":-364249,"tb":80099,"tba":674642,"ts":105219,"tsa":576623},"put":{"b":9841,"s":10485,"net":-644,"ba":855511,"sa":644850,"amt":210661,"db":-5718,"ds":-8862,"dnet":3144,"dba":208963,"dsa":74675,"damt":134288,"tb":57695,"tba":587435,"ts":59228,"tsa":495065},"dir_net":5531,"dir":"偏多","dir_chg":-2330,"eq_trade":{"bc":38300,"sc":38600,"bp":35950,"sp":35700},"eq_stock":{"bc":37250,"sc":37750,"bp":38800,"sp":38200}}],"trend":{"dates":["12/17","12/18","12/21","12/22","12/23"],"foreign":[16566,18096,17881,17185,13755],"trust":[-25780,-25124,-26324,-25404,-23486],"dealer":[13533,7986,11698,7861,5531],"sum":[-9214,-7028,-8443,-8219,-9731],"bw":[6174,6370,5636,3556,4168],"flow":{"foreign":[{"legs":{"bc":{"q":6969,"amt":98848,"itm":null,"w":1.0,"pt":283.7},"sc":{"q":5291,"amt":73566,"itm":false,"w":0.5,"pt":278.1},"bp":{"q":7076,"amt":79455,"itm":null,"w":1.0,"pt":224.6},"sp":{"q":7397,"amt":81450,"itm":false,"w":0.5,"pt":220.2}},"score":23334},{"legs":{"bc":{"q":-3846,"amt":-25184,"itm":null,"w":1.0,"pt":131.0},"sc":{"q":-4772,"amt":-51347,"itm":false,"w":0.5,"pt":215.2},"bp":{"q":-2131,"amt":-14404,"itm":null,"w":1.0,"pt":135.2},"sp":{"q":-1527,"amt":-10424,"itm":false,"w":0.5,"pt":136.5}},"score":9681},{"legs":{"bc":{"q":4202,"amt":57161,"itm":null,"w":1.0,"pt":272.1},"sc":{"q":5167,"amt":72819,"itm":false,"w":0.5,"pt":281.9},"bp":{"q":4255,"amt":57707,"itm":null,"w":1.0,"pt":271.2},"sp":{"q":5005,"amt":62430,"itm":false,"w":0.5,"pt":249.5}},"score":-5741},{"legs":{"bc":{"q":4945,"amt":45707,"itm":null,"w":1.0,"pt":184.9},"sc":{"q":5750,"amt":55018,"itm":false,"w":0.5,"pt":191.4},"bp":{"q":9329,"amt":105406,"itm":null,"w":1.0,"pt":226.0},"sp":{"q":9438,"amt":99872,"itm":false,"w":0.5,"pt":211.6}},"score":-37273},{"legs":{"bc":{"q":-10506,"amt":-55282,"itm":null,"w":1.0,"pt":105.2},"sc":{"q":-9666,"amt":-73162,"itm":false,"w":0.5,"pt":151.4},"bp":{"q":-13084,"amt":-111927,"itm":null,"w":1.0,"pt":171.1},"sp":{"q":-15674,"amt":-139703,"itm":false,"w":0.5,"pt":178.3}},"score":23375}],"trust":[{"legs":{"bc":{"q":80,"amt":2006,"itm":null,"w":1.0,"pt":501.6},"sc":{"q":2715,"amt":65027,"itm":true,"w":1.5,"pt":479.0},"bp":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":null},"sp":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":null}},"score":-95535},{"legs":{"bc":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":1003.4},"sc":{"q":-320,"amt":-1432,"itm":false,"w":0.5,"pt":89.5},"bp":{"q":80,"amt":479,"itm":null,"w":1.0,"pt":119.8},"sp":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":119.8}},"score":237},{"legs":{"bc":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":103.0},"sc":{"q":1200,"amt":6181,"itm":false,"w":0.5,"pt":103.0},"bp":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":null},"sp":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":null}},"score":-3090},{"legs":{"bc":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":50.0},"sc":{"q":-920,"amt":-271,"itm":false,"w":0.5,"pt":5.9},"bp":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":null},"sp":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":null}},"score":135},{"legs":{"bc":{"q":-80,"amt":-3507,"itm":null,"w":1.0,"pt":876.8},"sc":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":null},"bp":{"q":0,"amt":0,"itm":null,"w":1.0,"pt":null},"sp":{"q":0,"amt":0,"itm":null,"w":0.5,"pt":null}},"score":-3507}]}}};
 const M = DATA.meta, INSTS = DATA.insts;
 const comma = n => Number(n).toLocaleString('en-US');
 const sgn = x => (x>0?'+':(x<0?'−':''))+comma(Math.abs(x));
@@ -174,52 +179,36 @@ document.getElementById('hero').innerHTML = `
   <div class="meter">${LV.map(lv=>`<span class="mseg ${LC[lv]} ${lv===M.level?'on':''}">${lv}</span>`).join('')}</div>
   <div class="note">分數 bw = (買Call−買Put) + 0.5×(賣Put−賣Call),外資+投信加總(口)。等級看 <b>部位分 za = bw ÷ 近${M.win_n}日典型量級</b>(以 <b>0</b> 為中心、崩盤極值已截尾)→ 量的是<b>絕對多空</b>,大跌洗盤後回中性不會再誤判強力偏多;<b>情緒z</b> 只是相對近期變化、僅供參考。看不到價內外,自營商(造市避險)已排除。</div>`;
 
-// 近5日方向趨勢
-const T=DATA.trend||{dates:[],foreign:[],trust:[],sum:[]};
-const kfmt=v=>(v>0?'+':(v<0?'−':''))+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+'k':Math.abs(v));
-function trendRow(lab,arr){
-  return `<tr><td class="l">${lab}</td>`+(arr||[]).map(v=>{
-    const cl=v>500?'pos':(v<-500?'neg':'zero');
-    return `<td><span class="cell ${cl}">${kfmt(v)}</span></td>`;
-  }).join('')+`</tr>`;
+// 近5日方向趨勢:外資當天增減金額,四個動作加權
+const T=DATA.trend, FL=T.flow.foreign, TR=T.flow.trust;
+const w0=x=>Math.round(x/10), sum5=a=>a.reduce((s,f)=>s+(f?f.score:0),0);
+const tcell=(v,bull,tag='',tip='')=>`<td><span class="cell ${v===0?'zero':(bull?'pos':'neg')}"${tip?` title="${tip}"`:''}>${sgn(v)}</span>${tag}</td>`;
+const LEGS=[['bc','BC 買買權','看多',1],['sc','SC 賣買權','看不漲',-1],['bp','BP 買賣權','看空',-1],['sp','SP 賣賣權','看不跌',1]];
+function legRow([k,lab,mean,dir]){
+  return `<tr><td class="l">${lab}<small>${mean}</small></td>`+FL.map(f=>{
+    if(!f) return '<td>—</td>';
+    const g=f.legs[k], v=w0(g.amt);
+    return tcell(v,v*dir>0,g.itm?'<small class="itmtag">價內</small>':'',`${sgn(g.q)} 口 × 均價 ${g.pt==null?'—':g.pt} 點,權重 ×${g.w}`);
+  }).join('')+'<td></td></tr>';
 }
-function sparkline(T){
-  const W=330,H=150,pl=10,pr=10,pt=14,pb=20;
-  // [名稱, 資料, 顏色, 線寬, 透明度, 點半徑];合計最粗最明顯,其餘細淡
-  const series=[
-    ['外資',   T.foreign||[], '#e0883a', 1.4, 0.72, 1.8],
-    ['投信',   T.trust||[],   '#9b7cd4', 1.4, 0.72, 1.8],
-    ['合計(外+投)', T.sum||[], 'var(--accent)', 3, 1, 3],   // 最後畫,蓋在最上層
-  ];
-  const all=[].concat(T.sum||[],T.foreign||[],T.trust||[],[0]);
-  let mn=Math.min(...all), mx=Math.max(...all); if(mn===mx){mn-=1;mx+=1;}
-  const n=(T.dates||[]).length||1;
-  const X=i=> pl+(W-pl-pr)*(n>1?i/(n-1):0.5);
-  const Y=v=> pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
-  const y0=Y(0);
-  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">`;
-  svg+=`<line x1="${pl}" y1="${y0}" x2="${W-pr}" y2="${y0}" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 3"/>`;
-  svg+=`<text x="${pl}" y="${y0-3}" font-size="8" style="fill:var(--ink-faint)">0</text>`;
-  (T.dates||[]).forEach((d,i)=>{ svg+=`<text x="${X(i)}" y="${H-6}" font-size="9" text-anchor="middle" style="fill:var(--ink-faint)">${d}</text>`; });
-  series.forEach(([name,arr,col,w,op,r])=>{
-    const pts=arr.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    svg+=`<polyline points="${pts}" style="fill:none;stroke:${col};stroke-width:${w};opacity:${op};stroke-linejoin:round;stroke-linecap:round"/>`;
-    arr.forEach((v,i)=>{ svg+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r}" style="fill:${col};opacity:${op}"/>`; });
-  });
-  svg+=`</svg>`;
-  const leg=[['合計(外+投)','var(--accent)'],['外資','#e0883a'],['投信','#9b7cd4']];
-  const legend=`<div class="tlegend">`+leg.map(([name,col])=>`<span><i style="border-top-color:${col}"></i>${name}</span>`).join('')+`</div>`;
-  return svg+legend;
+function scoreRow(lab,arr,cls){
+  return `<tr class="${cls}"><td class="l">${lab}</td>`+arr.map(f=>f?tcell(w0(f.score),f.score>0):'<td>—</td>').join('')+tcell(w0(sum5(arr)),sum5(arr)>0)+'</tr>';
+}
+function bars(){
+  const W=330,H=190,pl=6,pr=6,pt=20,pb=36,v=FL.map(f=>f?w0(f.score):0);
+  const mx=Math.max(0,...v), mn=Math.min(0,...v), rg=(mx-mn)||1, Y=x=>pt+(H-pt-pb)*(mx-x)/rg, step=(W-pl-pr)/v.length, bw=30;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="外資近5日加權增減金額" style="display:block">`;
+  v.forEach((x,i)=>{const cx=pl+step*(i+.5), h=Math.max(1,Math.abs(Y(x)-Y(0))), y=Math.min(Y(x),Y(0));
+    g+=`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${h}" rx="3" style="fill:var(${x>=0?'--up':'--down'})"/>`+
+       `<text x="${cx}" y="${x>=0?y-5:y+h+12}" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--ink)">${sgn(x)}</text>`+
+       `<text x="${cx}" y="${H-5}" font-size="10" text-anchor="middle" style="fill:var(--ink-faint)">${T.dates[i]}</text>`;});
+  return g+`<line x1="${pl}" y1="${Y(0)}" x2="${W-pr}" y2="${Y(0)}" style="stroke:var(--ink-faint);stroke-width:1"/></svg>`;
 }
 document.getElementById('trend').innerHTML = `<div class="trendwrap">
-  <div class="trendchart">${sparkline(T)}</div>
+  <div class="trendchart"><div class="tcap">外資加權方向(萬元)</div>${bars()}</div>
   <div class="trendtable"><table>
-    <thead><tr><th class="l">方向淨(口)</th>${(T.dates||[]).map(d=>`<th>${d}</th>`).join('')}</tr></thead>
-    <tbody>
-      ${trendRow('外資',T.foreign)}
-      ${trendRow('投信',T.trust)}
-      ${trendRow('合計(外+投)',T.sum)}
-    </tbody></table>
+    <thead><tr><th class="l">增減金額(萬元)</th>${T.dates.map(d=>`<th>${d}</th>`).join('')}<th>5日合計</th></tr></thead>
+    <tbody>${LEGS.map(legRow).join('')}${scoreRow('外資加權方向',FL,'tot')}${scoreRow('投信(參考)',TR,'ref')}</tbody></table>
   </div>
 </div>`;
 
